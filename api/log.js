@@ -16,9 +16,10 @@ module.exports = async (req, res) => {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
   if (!body) return res.status(400).json({ error: "No event" });
 
-  const allowed = ["id","track","who","level","lang","age","kind","verdict","action","amount_aed","saved","q1b","q1a","q2b","q2a","q3b"];
+  const allowed = ["id","track","who","level","lang","age","kind","verdict","action","amount_aed","saved","q1b","q1a","q2b","q2a","q3b","item","est","stars","text","nick","cls"];
   const event = { ts: new Date().toISOString() };
-  for (const k of allowed) if (body[k] !== undefined) event[k] = String(body[k]).slice(0, 40);
+  if (body.ts && !isNaN(Date.parse(body.ts)) && Date.parse(body.ts) < Date.now()) event.ts = new Date(Date.parse(body.ts)).toISOString(); // backfill of a phone's earlier history
+  for (const k of allowed) if (body[k] !== undefined && body[k] !== null) event[k] = String(body[k]).slice(0, k === "text" ? 300 : 60);
 
   const url = process.env.LOG_URL;
   if (!url) return res.status(200).json({ ok: true, stored: false });

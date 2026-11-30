@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hisab · Founder</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#120910;--card:#1C1018;--line:#2E1C27;--t:#F4EEF1;--m:#B9A6B0;--gold:#C9A961;--gold2:#E8CF8E;--mint:#2CB67D;--rose:#E06B7A;--pur:#8E7CE0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,Inter,Segoe UI,Roboto,sans-serif;padding:16px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;margin:0;display:flex;align-items:center;gap:10px}h1 small{color:var(--m);font-weight:400;font-size:13px}
+.ar{font-family:Georgia,serif;color:var(--gold2)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}.bar .sp{flex:1}
+input,button,select{font:inherit}input{background:var(--card);border:1px solid var(--line);color:var(--t);border-radius:10px;padding:9px 12px;min-width:0}
+button{background:var(--gold);color:#241209;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}button.g{background:var(--card);color:var(--t);border:1px solid var(--line);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st b{display:block;font-size:30px;line-height:1;color:var(--gold2);font-variant-numeric:lining-nums tabular-nums}.st small{color:var(--m);display:block;margin-top:6px;letter-spacing:.3px;text-transform:uppercase;font-size:11px}.st i{font-style:normal;color:var(--mint);font-size:13px;margin-left:6px}
+h2{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--m);margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;white-space:nowrap}th{text-align:left;color:var(--m);font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid #241620;font-variant-numeric:tabular-nums}tr:last-child td{border:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:#2A1A24;color:var(--gold2)}.tag.kid{background:#1E2A24;color:var(--mint)}.tag.adult{background:#23203A;color:#C9BEFF}.tag.caught{background:#1E2A24;color:var(--mint)}.tag.buy{background:#2E1A1E;color:var(--rose)}.tag.scan{background:#2A1A24;color:var(--gold2)}
+.hb{display:grid;gap:6px}.hb div{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:8px;font-size:13px}.hb i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--gold),var(--gold2))}.hb span:last-child{text-align:right;color:var(--m)}
+.feed div{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #241620;font-size:13.5px}.feed div:last-child{border:0}.feed time{color:var(--m);font-size:12px}
+.err{background:#2E1A1E;border:1px solid #5E2A33;color:#FFD4DA;border-radius:12px;padding:12px 14px;margin:12px 0}.ok{color:var(--mint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+.ba{display:flex;align-items:center;gap:14px}.ba b{font-size:40px;color:var(--gold2)}.ba .ar2{font-size:28px;color:var(--m)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end;height:120px}.days div{display:grid;align-content:end;justify-items:center;gap:4px;height:100%}.days i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--gold2),var(--gold));min-height:2px}.days span{font-size:10px;color:var(--m)}.days b{font-size:11px;color:var(--gold2)}
+footer{color:var(--m);font-size:12px;margin-top:28px}
+</style></head><body>
+<h1><span class="ar">حساب</span> Hisab · Founder view <small id="upd"></small></h1>
+<div class="bar"><input id="key" type="password" placeholder="Founder passcode" autocomplete="current-password"><button id="go">Open</button><button class="g" id="refresh" hidden>Refresh</button><button class="g" id="csv" hidden>Download CSV</button><select id="cls" hidden style="background:var(--card);border:1px solid var(--line);color:var(--t);border-radius:10px;padding:9px 12px"><option value="">All classes</option></select><span class="sp"></span><label style="color:var(--m);font-size:13px"><input type="checkbox" id="auto" checked style="vertical-align:middle"> auto-refresh</label></div>
+<div id="err" class="err" hidden></div>
+<div id="dash" hidden>
+  <div class="grid">
+    <div class="st"><b id="nT">0</b><small>people tested <i id="nT7"></i></small></div>
+    <div class="st"><b id="nS">0</b><small>scans <i id="nS7"></i></small></div>
+    <div class="st"><b id="nC">0</b><small>impulses caught</small></div>
+    <div class="st"><b id="nK">Dh0</b><small>kept in pockets</small></div>
+    <div class="st"><b id="nB">0</b><small>best prices taken</small></div>
+    <div class="st"><b id="nR">–</b><small>rating out of 5 <i id="nRn"></i></small></div>
+  </div>
+  <h2>Last 14 days · scans per day</h2><div class="card"><div class="days" id="days"></div></div>
+  <div class="two">
+    <div><h2>Talking about money at home · before → after</h2><div class="card"><div class="ba"><b id="baB">–</b><span class="ar2">→</span><b id="baA">–</b><span style="color:var(--m)" id="baN"></span></div><p style="color:var(--m);margin:8px 0 0;font-size:13px">Average answer to "How confident do you feel talking about money at home?" (1–5), from everyone who did both check-ins.</p></div></div>
+    <div><h2>Who they are</h2><div class="card"><div class="hb" id="who"></div></div></div>
+  </div>
+  <div class="two">
+    <div><h2>Languages</h2><div class="card"><div class="hb" id="lang"></div></div></div>
+    <div><h2>Most scanned</h2><div class="card"><div class="hb" id="items"></div></div></div>
+  </div>
+  <h2>Every tester <span style="text-transform:none;letter-spacing:0">· anonymous ids, nicknames only, no names ever asked</span></h2>
+  <div class="card"><table><thead><tr><th>Tester</th><th>Class</th><th>Track</th><th>Lang</th><th>Age</th><th>Scans</th><th>Caught</th><th>Kept</th><th>Before→After</th><th>First seen</th><th>Last seen</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="two">
+    <div><h2>Live feed</h2><div class="card feed" id="feed"></div></div>
+    <div><h2>Ratings & words</h2><div class="card feed" id="rev"></div></div>
+  </div>
+</div>
+<footer>Private page for the Hisab team. Data: anonymous event rows from the app's own log. Photos are never stored. Add <code>?key=…</code> to the address to skip the passcode box on your own phone.</footer>
+<script>
+const $=s=>document.querySelector(s);let ROWS=[];let timer=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
+const qs=new URLSearchParams(location.search);let KEY=qs.get('key')||'';try{KEY=KEY||localStorage.getItem('hisab_fk')||''}catch{}
+if(KEY)$('#key').value=KEY;
+$('#go').addEventListener('click',()=>{KEY=$('#key').value.trim();try{localStorage.setItem('hisab_fk',KEY)}catch{}load()});
+$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#refresh').addEventListener('click',load);
+$('#csv').addEventListener('click',()=>{if(!ROWS.length)return;const head=Object.keys(ROWS[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[head.join(',')].concat(ROWS.map(r=>head.map(h=>q(r[h])).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hisab-events.csv';a.click()});
+$('#auto').addEventListener('change',()=>{clearInterval(timer);if($('#auto').checked)timer=setInterval(load,60000)});
+async function load(){if(!KEY){$('#err').hidden=false;$('#err').textContent='Type the founder passcode (the FOUNDER_KEY you set in Vercel).';return}
+  $('#upd').textContent='loading…';
+  try{const r=await fetch('/api/stats?key='+encodeURIComponent(KEY),{cache:'no-store'});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));ROWS=(j.rows||[]).map(x=>({...x,ts:x.ts||''}));ALL=ROWS;$('#err').hidden=true;$('#dash').hidden=false;$('#refresh').hidden=false;$('#csv').hidden=false;render();$('#upd').textContent='updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});clearInterval(timer);if($('#auto').checked)timer=setInterval(load,60000)}
+  catch(e){$('#err').hidden=false;$('#err').textContent=String(e.message||e);$('#upd').textContent=''}}
+function bars(el,map,top=8){const arr=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,top);const mx=Math.max(1,...arr.map(a=>a[1]));el.innerHTML=arr.length?arr.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.round(v/mx*100)}%"></i><span>${v}</span></div>`).join(''):'<span style="color:var(--m)">Nothing yet.</span>'}
+const LANG={en:'English',ar:'Arabic',hi:'Hindi',ur:'Urdu',tl:'Filipino',ne:'Nepali'};
+let ALL=[];$('#cls').addEventListener('change',render);
+function render(){const sel=$('#cls').value;const classes=[...new Set(ALL.map(r=>r.cls).filter(Boolean))].sort();if(classes.length){$('#cls').hidden=false;const cur=$('#cls').value;$('#cls').innerHTML='<option value="">All classes</option>'+classes.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}
+  const byId={};for(const r of ALL){if(r.cls&&r.id)byId[r.id]=r.cls}ROWS=sel?ALL.filter(r=>byId[r.id]===sel):ALL;
+  const now=Date.now(),d7=now-7*864e5,d1=now-864e5;const t=r=>Date.parse(r.ts)||0;
+  const scans=ROWS.filter(r=>r.action==='scan');const dec=ROWS.filter(r=>['buy','buybest','caught','remind','skip','still_want'].includes(r.action));
+  const by={};for(const r of ROWS){if(!r.id)continue;const p=by[r.id]||(by[r.id]={id:r.id,nick:'',cls:'',track:r.track,lang:r.lang,age:r.age,scans:0,caught:0,kept:0,first:t(r),last:0,b:null,a:null});if(r.nick)p.nick=r.nick;if(r.cls)p.cls=r.cls;if(r.track)p.track=r.track;if(r.lang)p.lang=r.lang;if(r.age)p.age=r.age;p.first=Math.min(p.first||t(r),t(r));p.last=Math.max(p.last,t(r));
+    if(r.action==='scan')p.scans++;if(r.action==='caught')p.caught++;if(+r.saved)p.kept+=+r.saved;if(r.action==='checkin_before'&&r.q1_before)p.b=+r.q1_before;if(r.action==='checkin_after'){if(r.q1_before)p.b=+r.q1_before;if(r.q1_after)p.a=+r.q1_after}}
+  const P=Object.values(by);
+  $('#nT').textContent=P.length;$('#nT7').textContent=P.filter(p=>p.last>d7).length+' this week';
+  $('#nS').textContent=scans.length;$('#nS7').textContent=scans.filter(r=>t(r)>d1).length+' today';
+  $('#nC').textContent=ROWS.filter(r=>r.action==='caught').length;
+  $('#nK').textContent='Dh'+fmt(ROWS.reduce((a,r)=>a+(+r.saved||0),0));
+  $('#nB').textContent=ROWS.filter(r=>r.action==='buybest').length;
+  const rv=ROWS.filter(r=>r.action==='review'&&+r.stars);$('#nR').textContent=rv.length?(rv.reduce((a,r)=>a+ +r.stars,0)/rv.length).toFixed(1):'–';$('#nRn').textContent=rv.length?rv.length+' ratings':'';
+  const both=P.filter(p=>p.b&&p.a);if(both.length){$('#baB').textContent=(both.reduce((a,p)=>a+p.b,0)/both.length).toFixed(1);$('#baA').textContent=(both.reduce((a,p)=>a+p.a,0)/both.length).toFixed(1);$('#baN').textContent=both.length+' finished both'}else{$('#baB').textContent=P.filter(p=>p.b).length?(P.filter(p=>p.b).reduce((a,p)=>a+p.b,0)/P.filter(p=>p.b).length).toFixed(1):'–';$('#baA').textContent='–';$('#baN').textContent='no after check-ins yet'}
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push({d,n:0})}for(const r of scans){const x=t(r);for(const dd of days){if(x>=dd.d.getTime()&&x<dd.d.getTime()+864e5){dd.n++;break}}}const mxd=Math.max(1,...days.map(d=>d.n));$('#days').innerHTML=days.map(dd=>`<div><b>${dd.n||''}</b><i style="height:${Math.round(dd.n/mxd*80)}px"></i><span>${dd.d.toLocaleDateString('en-GB',{day:'numeric'})}</span></div>`).join('');
+  const who={};for(const p of P){const k=(p.track==='kid'?'Kid':'Adult')+(p.age?' · '+p.age:'');who[k]=(who[k]||0)+1}bars($('#who'),who);
+  const lg={};for(const p of P){const k=LANG[p.lang]||p.lang||'?';lg[k]=(lg[k]||0)+1}bars($('#lang'),lg);
+  const it={};for(const r of scans){const k=(r.item||r.kind||'?').toLowerCase().slice(0,28);it[k]=(it[k]||0)+1}bars($('#items'),it,10);
+  const dt=x=>x?new Date(x).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–';
+  $('#tb').innerHTML=P.sort((a,b)=>b.last-a.last).map(p=>`<tr><td><b>${esc(p.nick||('#'+String(p.id).slice(-4)))}</b> <span style="color:var(--m);font-size:11px">${esc(String(p.id).slice(0,8))}</span></td><td>${esc(p.cls||'–')}</td><td><span class="tag ${p.track||''}">${esc(p.track||'?')}</span></td><td>${esc(LANG[p.lang]||p.lang||'?')}</td><td>${esc(p.age||'')}</td><td>${p.scans}</td><td>${p.caught}</td><td>Dh${fmt(p.kept)}</td><td>${p.b||'–'} → ${p.a||'–'}</td><td>${dt(p.first)}</td><td>${dt(p.last)}</td></tr>`).join('')||'<tr><td colspan="11" style="color:var(--m)">No events yet. Open the app, finish setup and scan something.</td></tr>';
+  const nice={scan:'scanned',asked:'asked Hisab',goal_set:'set a goal',caught:'impulse caught',buy:'bought anyway',buybest:'took the best price',remind:'parked for a week',still_want:'still wanted it',onboarded:'joined',checkin_before:'before check-in',checkin_after:'after check-in',read:'read a contract',ok:'link looked ok',report:'link flagged',earn_plan:'made an earn plan',payday_split:'split a payday',certificate:'got the certificate',review:'left a rating'};
+  const last=[...ROWS].sort((a,b)=>t(b)-t(a)).slice(0,60);
+  $('#feed').innerHTML=last.map(r=>{const whoN=esc(r.nick||('#'+String(r.id).slice(-4)));const what=nice[r.action]||esc(r.action||'');const item=r.item?' · '+esc(r.item):'';const amt=+r.amount_aed?' · Dh'+fmt(r.amount_aed):'';const cls=r.action==='caught'?'caught':r.action==='buy'?'buy':'scan';return `<div><time>${new Date(t(r)).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><span><b>${whoN}</b> <span class="tag ${cls}">${what}</span>${item}${amt}</span></div>`}).join('')||'<span style="color:var(--m)">Nothing yet.</span>';
+  $('#rev').innerHTML=rv.sort((a,b)=>t(b)-t(a)).map(r=>`<div><time>${'★'.repeat(+r.stars)}${'☆'.repeat(5-(+r.stars))}</time><span><b>${esc(r.nick||('#'+String(r.id).slice(-4)))}</b> ${esc(r.text||'')}</span></div>`).join('')||'<span style="color:var(--m)">No ratings yet. The Rate Hisab card is on the home screen.</span>'}
+if(KEY)load();
+</script></body></html>

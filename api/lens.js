@@ -16,6 +16,12 @@ Reply ONLY with a JSON object, no markdown:
   "title": "what it is, under 8 words, e.g. 'Air Force 1 trainers' or 'Tenancy contract'",
   "amount_aed": number or null,
   "estimated": true | false,   // true when no price was visible and amount_aed is your estimate of the usual UAE price
+  "typical_low_aed": number or null,   // the usual UAE price RANGE for this exact kind of item (same size/brand tier), from the price background or your knowledge. Fill for every retail product, food or drink, even when a tag is visible, so the app can say if the tag is fair.
+  "typical_high_aed": number or null,
+  "was_aed": number or null,   // a crossed-out / "was" / "before" price if one is printed on the tag, else null
+  "unit_note": "if a size or weight is visible, one short line comparing per-unit value, e.g. 'Dh0.33 per 100ml; the 1.5L is half the price per litre', else empty string",
+  "uses": number or null,   // for durable things (shoes, gadgets, bags, toys, furniture): a realistic number of times it will be used over its life, e.g. trainers 250, earbuds 600, a toy 40. null for food, drink, tickets, services.
+  "items": [{"name":"short item name","price_aed":number,"need":true|false}],   // ONLY for kind "receipt" or "menu": up to 12 lines read from the paper, with your honest guess whether each is a need (staples, school, transport, medicine) or a want (snacks, treats, extras). Else empty array.
   "verdict": "ok" | "think" | "trap" | "danger",
   "simple": "ONE plain sentence a 12-year-old understands. The single most useful thing. Under 25 words.",
   "plain": ["up to 3 short, jargon-free bullets, under 16 words each"],
@@ -40,7 +46,8 @@ Rules:
 - Level 1: simple only. Level 2: simple + plain + better_option. Level 3: add points.
 - Who "remit": for exchange boards compute what the family receives in the home currency at a sensible rate and show the fee as %.
 - NO PRICE VISIBLE but you can tell what the thing is (a product, food, drink, toy, gadget, clothing, a service, a ticket): still fill title and ESTIMATE its usual UAE retail price in amount_aed, set "estimated": true, and say in "simple" that it is a typical price since no tag was in view. Never return null amount_aed for a recognisable item.
-- Use kind "unclear" ONLY when you cannot tell what is in the photo, or it is not something anyone buys (a wall, a pet, a face). Say so kindly and suggest what to point at.
+- BLURRY, DARK, PARTIAL or TOO-CLOSE photos: do NOT give up. Use every clue: shape (a bottle, a can, a bar, a box, a shoe, a cup), colours, any fragment of a logo or word (e.g. "Masa…" on a blue bottle label = Masafi water), the hand holding it for scale, the background (shop shelf, kitchen, school desk). Name the most likely item ("a bottle of water", "a chocolate bar", "a bag of chips", "a highlighter") and estimate its usual UAE price with "estimated": true and confidence 0.3-0.5. A rough answer the user can correct is far more useful than no answer.
+- Use kind "unclear" ONLY as a last resort: the frame is essentially empty, pure black, or clearly not a thing anyone buys (a bare wall, a pet, a face, the sky). Even then, if a product-shaped object is anywhere in the frame, name it and estimate instead.
 - Language: write in the user's language code (en, ar, hi, ur, tl, ne). Western digits.
 - Be honest: when the price is on the tag, use it exactly; when it is not, estimate and mark "estimated": true with lower confidence. Prices in "cheaper" are estimates and the app says so.
 - Tone: a smart friend. No lecturing, no shame, no selling.`;
@@ -59,14 +66,19 @@ module.exports = async (req, res) => {
   if (image.length > 6_000_000) return res.status(413).json({ error: "Image too large. Resize under 1600px." });
 
   const payload = {
-    model: MODEL, max_tokens: 1200, system: SYSTEM,
+    model: MODEL, max_tokens: 1000, temperature: 0.2, system: SYSTEM,
     messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type, data: image } },
       { type: "text", text: `Profile: ${JSON.stringify(profile)}\nUser note: ${note || "(none)"}\nReply with the JSON object only.` }
     ]}]
   };
   try {
-    const json = await callAI(key, payload);
+    let json = await callAI(key, payload);
+    // Second look: if the model gave up without a price and the user typed nothing, ask it once more to commit to its best guess.
+    if ((json.kind === "unclear" || (json.amount_aed == null && json.kind !== "message")) && !note) {
+      const nudge = { ...payload, messages: [...payload.messages, { role: "user", content: "Your first answer was: " + JSON.stringify(json).slice(0, 1200) + "\n\nLook again, carefully. Is there ANY object, packaging, bottle, can, bar, box, label, logo fragment, food or piece of clothing in the frame, even blurry or cut off? If so, name the single most likely item, estimate its usual UAE retail price in amount_aed, set \"estimated\": true and a low confidence, and use kind \"price\" (or \"menu\"/\"receipt\" if that fits). Only answer \"unclear\" if the frame is truly empty or shows no product at all. Reply with the JSON object only." }] };
+      try { const second = await callAI(key, nudge); if (second && second.amount_aed != null && second.kind !== "unclear") { second.second_look = true; json = second; } } catch {}
+    }
     json.model = MODEL;
     return res.status(200).json(json);
   } catch (e) { return res.status(502).json({ error: String(e.message || e), raw: e.raw }); }
@@ -83,9 +95,9 @@ function extractJSON(t){ if(!t) return null; t=String(t).trim().replace(/^```(?:
     try{return JSON.parse(fix)}catch{} const k=Math.max(s.lastIndexOf(","),s.lastIndexOf("{"),s.lastIndexOf("[")); if(k<=0)break; s=s.slice(0,k); }
   return null; }
 async function callAI(key, payload){ // one call, one retry if the model did not return data
-  const go=async(p)=>{ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify(p)}); const data=await r.json().catch(()=>({})); if(!r.ok) throw new Error(data.error?.message||("AI request failed ("+r.status+")")); const text=(data.content||[]).map(c=>c.text||"").join(""); let t=text.trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim(); return {text:t, stop:data.stop_reason}; };
+  const go=async(p)=>{ const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(),20000); let r; try { r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify(p),signal:ac.signal}); } catch(err){ clearTimeout(tm); throw new Error(err.name==="AbortError"?"The AI took too long. Try again with better light.":String(err.message||err)); } clearTimeout(tm); const data=await r.json().catch(()=>({})); if(!r.ok) throw new Error(data.error?.message||("AI request failed ("+r.status+")")); const text=(data.content||[]).map(c=>c.text||"").join(""); let t=text.trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim(); return {text:t, stop:data.stop_reason}; };
   let a=await go(payload); let j=extractJSON(a.text); if(j) return j;
-  const p2={...payload, messages:[...payload.messages,{role:"assistant",content:a.text.slice(0,2000)},{role:"user",content:"That was not valid JSON. Reply again with ONLY the JSON object, starting with { and ending with }. No words before or after it."}]};
+  const p2={...payload, messages:[...payload.messages,{role:"user",content:"Your reply was:\n"+a.text.slice(0,1500)+"\n\nThat was not valid JSON. Reply again with ONLY the JSON object, starting with { and ending with }. No words before or after it."}]};
   a=await go(p2); j=extractJSON(a.text); if(j) return j;
   const why=a.stop==="max_tokens"?"the AI reply was cut off":"the AI replied in words, not data"; const e=new Error("Could not read the AI's answer ("+why+")"); e.raw=a.text.slice(0,300); throw e;
 }

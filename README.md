@@ -67,6 +67,7 @@ You need: a GitHub account (free), a Vercel account (free), an Anthropic API key
 6. **(Optional) Collect the impact log in a Google Sheet.**
    - Create a Google Sheet. Extensions → Apps Script. Paste `tools/apps-script.gs` from this repo. Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone** → copy the URL.
    - In Vercel add `LOG_URL` = that URL. Redeploy. Every decision now lands in the sheet as one anonymous row.
+   - **Founder view (see who is scanning, live):** pick a passcode. In Vercel add `FOUNDER_KEY` = that passcode. In the Apps Script, Project Settings → Script properties → add `FOUNDER_KEY` with the same passcode. Redeploy both (Apps Script: Deploy → Manage deployments → edit → New version). Then open `https://<your-app>/founder.html` and type the passcode. It shows testers (anonymous ids and the nicknames they chose), scans, impulses caught, dirhams kept, before→after check-ins, languages, most-scanned items, a live feed and ratings. Add `?key=<passcode>` to the address to bookmark it on your phone.
 7. **Share the link.** Open it on a phone → Add to Home Screen. It installs like an app.
 
 That is the whole setup. A teacher or a Year 10 team can repeat it next year with this page alone.
