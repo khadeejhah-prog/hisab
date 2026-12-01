@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
   const q = String((body && body.question) || "").trim().slice(0, 500); if (!q) return res.status(400).json({ error: "Send { question, profile }" });
   const profile = (body && body.profile) || {};
   try {
-    const json = await callAI(key, { model: MODEL, max_tokens: 600, temperature: 0.3, system: SYSTEM,
+    const json = await callAI(key, { model: MODEL, max_tokens: 600, system: SYSTEM,
       messages: [{ role: "user", content: `Profile: ${JSON.stringify(profile)}\nQuestion: ${q}\nReply with the JSON object only.` }] });
     return res.status(200).json(json);
   } catch (e) { return res.status(502).json({ error: String(e.message || e) }); }
