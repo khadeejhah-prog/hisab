@@ -1,0 +1,545 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Hisab Pitch Rehearsal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;800&display=swap">
+<style>
+/* Layout: one column teleprompter, 680px wide, sticky mode bar; dark-first burgundy/gold to match the deck */
+:root{--bg:#0E0A0F;--surface:#1B0F16;--line:#3A2430;--fg:#F3ECE6;--muted:#AC9CA3;--gold:#C9A961;--gold2:#E8CF8E;--rose:#8E1F47;--ok:#2FB47C;--warn:#D9534F;--display:"Cormorant Garamond",Georgia,serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#FBF7F2;--surface:#FFFFFF;--line:#E6D9CF;--fg:#1D1216;--muted:#6E5C63;--gold:#8A6A2A;--gold2:#6B4F17;--rose:#8E1F47;color-scheme:light}}
+:root[data-theme="light"]{--bg:#FBF7F2;--surface:#FFFFFF;--line:#E6D9CF;--fg:#1D1216;--muted:#6E5C63;--gold:#8A6A2A;--gold2:#6B4F17;--rose:#8E1F47;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto;padding-block:16px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-family:var(--display);font-weight:500;font-size:2.1rem;margin:0;text-wrap:balance}
+h1 em{font-style:italic;color:var(--gold2)}
+.sub{color:var(--muted);font-size:.9rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav button,.btn{font:600 .85rem var(--body);letter-spacing:.04em;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+nav button:focus-visible,.btn:focus-visible,.line:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.view[hidden]{display:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px;color:var(--muted);font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.eb{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.6rem;margin:0 0 10px;line-height:1.1}
+.cue{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.cue b{color:var(--gold2);font-weight:600}
+.line{display:block;font-size:1.22rem;line-height:1.55;margin:0 0 .55em;cursor:pointer;border-radius:8px;padding:2px 6px;margin-left:-6px;transition:background .15s}
+.line .ar{font-family:var(--display);font-size:1.35rem;direction:rtl;unicode-bidi:isolate;color:var(--gold2)}
+.line i{color:var(--gold2)}
+.memo .line.hid{background:var(--line);color:transparent;text-shadow:none}
+.memo .line.hid .ar,.memo .line.hid i{color:transparent}
+.memo .line.hid::after{content:attr(data-first);color:var(--muted);position:absolute;margin-left:8px;font-size:.9rem;letter-spacing:.14em}
+.memo .line{position:relative}
+.memo .line.hid{color:transparent}
+.memo .line.hid::before{content:"";position:absolute;inset:0;background:var(--surface);border:1px dashed var(--line);border-radius:8px}
+.stage{font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.stage b{color:var(--fg)}
+/* stage */
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;background:#0C0A0E;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0C0A0E}
+.stagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 14px}
+.stpos{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#stLines .line{cursor:default}
+.aud .when{font-family:var(--display);font-size:1.5rem;color:var(--gold2);font-weight:600}
+.aud p{margin:6px 0}
+.aud .fb{font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+/* run mode */
+.clock{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:4.2rem;line-height:1;text-align:center;margin:10px 0 2px}
+.clock.over{color:var(--warn)}
+.target{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;display:flex;margin-bottom:6px}
+.bar span{display:block;height:100%;border-right:2px solid var(--bg);background:var(--rose);opacity:.35}
+.bar span.done{opacity:1}
+.bar span.now{opacity:.7;background:var(--gold)}
+.legend{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);letter-spacing:.06em;margin-bottom:16px}
+.big{font-size:1.5rem;line-height:1.45;font-family:var(--display);font-weight:500}
+.runctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 18px}
+.btn.primary{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1D1216}
+.delta{text-align:center;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.delta b{color:var(--ok)}.delta b.late{color:var(--warn)}
+/* q&a */
+.qa .q{font-family:var(--display);font-size:1.35rem;font-weight:600;margin:0 0 8px}
+.qa .a{font-size:1rem;color:var(--fg)}
+.qa .a[hidden]{display:none}
+.qa .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.tag{display:inline-block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-right:6px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:.95rem}
+.check input{margin-top:5px}
+.foot{color:var(--muted);font-size:.8rem;margin-top:24px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.score div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.score b{display:block;font-family:var(--display);font-size:1.8rem;color:var(--gold2);line-height:1}.score small{color:var(--muted);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}.hk-hit,.hk-miss{display:inline-block;margin:3px 4px 0 0;padding:3px 10px;border-radius:999px;font-size:.85rem;border:1px solid var(--line)}.hk-hit{color:var(--ok);border-color:var(--ok)}.hk-miss{color:var(--warn);border-color:var(--warn)}.rec{background:var(--warn)!important;border-color:var(--warn)!important}
+.vmeter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.vmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--gold2),var(--warn));transition:width .08s}.vv{display:grid;gap:8px}.vv div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.vv b{display:block;font-family:var(--display);font-size:1.25rem}.vv b.ok{color:var(--ok)}.vv b.warn{color:var(--warn)}.vv b.amber{color:#E0A648}.vv span{color:var(--muted);font-size:.9rem}.btn.recing{background:var(--warn)!important;border-color:var(--warn)!important;color:#fff}
+.fl{display:grid;grid-template-columns:2.2em 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}.fl:last-child{border:0}.fl .n{font-family:var(--display);font-size:1.5rem;color:var(--gold2);line-height:1.1}.fl .t{font-size:1.1rem;line-height:1.4}.fl.hid .t{color:transparent;background:var(--line);border-radius:6px}.fl .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.hooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hk{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px;cursor:pointer;position:relative}.hk .n{font-family:var(--display);font-size:1.6rem;color:var(--gold2);line-height:1}.hk .ti{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}.hk ul{margin:0;padding-left:16px;font-size:.95rem;line-height:1.45}.hk:not(.open) ul{visibility:hidden}.hk:not(.open)::after{content:"tap to flip";position:absolute;left:12px;bottom:10px;font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.lk{padding:10px 0;border-bottom:1px dashed var(--line)}.lk:last-child{border:0}.lk b{display:block;color:var(--gold);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}.lk .tx{font-family:var(--display);font-size:1.25rem;line-height:1.45;cursor:pointer}.lk.hid .tx{color:transparent;background:var(--line);border-radius:6px}
+.streak{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:.85rem;color:var(--muted)}.streak i{display:inline-block;width:26px;height:26px;border-radius:7px;background:var(--line);border:1px solid var(--line)}.streak i.on{background:var(--gold);border-color:var(--gold)}.streak i.today{outline:2px solid var(--gold2);outline-offset:1px}
+@media (max-width:480px){.line{font-size:1.1rem}.clock{font-size:3.4rem}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div><h1>Hisab, <em>out loud</em></h1><div class="sub">Khadeejah's five minutes · Growth Stage, 10 December · 4:50 target, 2 minutes of questions after · start in <b>Practice</b></div></div>
+</header>
+
+<nav aria-label="Modes">
+  <button id="m-practice" aria-pressed="false">Practice</button>
+  <button id="m-coach" aria-pressed="false">Coach</button>
+  <button id="m-voice" aria-pressed="false">Voice</button>
+  <button id="m-stage" aria-pressed="true">Stage</button>
+  <button id="m-read" aria-pressed="false">Read</button>
+  <button id="m-memo" aria-pressed="false">Memorise</button>
+  <button id="m-run" aria-pressed="false">Run it</button>
+  <button id="m-qa" aria-pressed="false">Judges' questions</button>
+  <button id="m-aud" aria-pressed="false">Audience moments</button>
+  <button id="m-wow" aria-pressed="false">Unforgettable</button>
+  <button id="m-nerves" aria-pressed="false">Nerves</button>
+  <button id="m-check" aria-pressed="false">Checklist</button>
+</nav>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice" hidden>
+  <div class="card"><div class="eb"><span>How this works</span><span id="daysLeft"></span></div><p>You do not memorise five minutes of words. You memorise <b>nine first lines</b>, one per slide, and three hooks under each. The slides give you everything else. Ten minutes, twice a day, out loud, standing.</p>
+    <div class="streak" id="streak"></div></div>
+
+  <div class="card"><div class="eb"><span>Drill 1 · the nine first lines</span><span>say it, then tap to check</span></div>
+    <div class="tools"><button class="btn" id="fl-hide">Hide all</button><button class="btn" id="fl-show">Show all</button><button class="btn" id="fl-shuffle">Shuffle order</button><button class="btn gold" id="fl-done">I said all nine ✓</button></div>
+    <div id="firstLines"></div></div>
+
+  <div class="card"><div class="eb"><span>Drill 2 · three hooks per slide</span><span>your sticky notes</span></div>
+    <p class="cue">Tap a slide to flip it. Say the three hooks before you look. These nine notes go on your mirror.</p>
+    <div class="hooks" id="hooks"></div>
+    <div class="tools" style="margin-top:10px"><button class="btn gold" id="hk-done">I knew all nine ✓</button></div></div>
+
+  <div class="card"><div class="eb"><span>Drill 3 · the locked parts</span><span>word for word</span></div>
+    <p class="cue">Only three places are word for word: the first 20 seconds, the shout slide, and the close. Say each one to the screen, then tap it. Everything else can be in your own words.</p>
+    <div id="locked"></div></div>
+
+  <div class="card"><div class="eb"><span>Your view from the stage</span><span>from Ben's email</span></div><img src="view.png" alt="The stage from your eyes: judges at a table below you as ants, two hundred ants behind, three gold faces, the front screen with current slide, next slide and countdown, the jar in your left hand, the clicker in your right" style="border-radius:12px;border:1px solid var(--line)"><p class="cue">The judges sit at a table below you. Behind them, two hundred people, far away. The screen on the floor shows your current slide, your next slide and the clock. The big screen is behind you; you never turn round.</p></div>
+
+  <div class="card"><div class="eb"><span>Body &amp; voice</span><span>decide it now, then forget it</span></div>
+    <div id="body"></div></div>
+
+  <div class="card"><div class="eb"><span>Do I introduce myself?</span><span>no</span></div>
+    <p style="margin:0">No. The host says your name. Your first words are the question: <i>“Hands up if you have ever bought something…”</i> Slide 2 has your name on it. Starting with “Hi, I’m Khadeejah” is what every other finalist will do. If it feels too naked, one line after the hands go down: <i>“I’m Khadeejah. I built Hisab because of what happened next.”</i> Then slide 2.</p></div>
+
+  <div class="card"><div class="eb"><span>Lines for the mirror</span><span>say one each morning</span></div><div id="quotes"></div></div>
+
+  <div class="card"><div class="eb"><span>If you blank</span><span>decide it now</span></div>
+    <p style="font-family:var(--display);font-size:1.35rem;margin:0">Look at the screen. Read the title out loud. Breathe. Say the next hook.</p>
+    <p class="cue">Nobody knows what you were going to say. The silence is ten seconds to you and two to them.</p></div>
+
+  <div class="card"><div class="eb"><span>Your seven days</span><span>today → 10 December</span></div><div id="plan7"></div></div>
+</section>
+
+<!-- COACH -->
+<section class="view" id="v-coach" hidden>
+  <div class="card"><div class="eb"><span>Blurt it, then get told the truth</span><span id="coachStatus">mic: checking…</span></div>
+    <p style="margin:0 0 10px">Pick a slide. The words are covered. Press <b>Record</b>, say the slide from memory out loud, press <b>Stop</b>. You get told: too fast or too slow, ran short or long, how many fillers, which hooks you hit and missed, then a coach's verdict you can listen to. (It cannot hear how loud you are; a phone video on day 5 covers that.)</p>
+    <div class="tools"><select id="coachSlide" class="btn"></select><button class="btn primary" id="recBtn">● Record</button><button class="btn" id="revealBtn">Reveal the lines</button><button class="btn" id="againBtn">Clear &amp; try again</button></div>
+    <div id="coachLines" class="memo"></div>
+    <div id="live" class="cue" style="min-height:1.4em;font-style:italic"></div>
+    <textarea id="typed" rows="3" placeholder="No mic here? Type what you'd say, then press Mark." style="width:100%;margin-top:8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit"></textarea>
+    <div class="tools" style="margin-top:8px"><button class="btn gold" id="markBtn">Mark what I typed</button></div>
+  </div>
+  <div class="card" id="coachOut" hidden>
+    <div class="eb"><span>Your attempt</span><span id="coachTime"></span></div>
+    <p id="coachSaid" style="font-family:var(--display);font-size:1.15rem;line-height:1.5"></p>
+    <div class="score" id="coachScore"></div>
+    <div id="coachHooks"></div>
+    <div class="tools" style="margin-top:10px"><button class="btn primary" id="askCoach">Ask the coach</button><button class="btn" id="hearCoach" hidden>🔊 Hear it</button><span id="coachBusy"></span></div>
+    <div id="coachFb" style="margin-top:10px;font-size:1.02rem;line-height:1.55"></div>
+  </div>
+  <div class="card"><div class="eb"><span>Every attempt counts</span><span id="coachLog"></span></div><p class="cue" style="margin:0 0 8px">A bad attempt teaches more than a good read-through. Three blurts of one slide, and it's yours.</p><button class="btn" id="resetLog">Reset my attempts</button></div>
+</section>
+
+<!-- VOICE -->
+<section class="view" id="v-voice" hidden>
+  <div class="card"><div class="eb"><span>Step 1 · Calibrate</span><span id="vcCal">not yet</span></div>
+    <p style="margin:0 0 8px">Press and say, in your <b>normal talking voice</b>, for five seconds: “My name is Khadeejah and I built Hisab.” That is your baseline. On stage you must be clearly above it. Do it once per room. <span class="cue">In the Claude app only words can be heard, so this step works in Chrome on the Mac (voice-coach.html); here, go straight to Step 2 for pace, pauses, time and fillers.</span></p>
+    <div class="tools"><button class="btn" id="vcCalBtn">Record baseline (5s)</button><span id="vcCalOut"></span></div><div class="vmeter"><i id="vcCalM"></i></div></div>
+  <div class="card"><div class="eb"><span>Step 2 · Say a slide</span><span id="vcMic">mic: not started</span></div>
+    <div class="tools"><select id="vcSlide" class="btn"></select><button class="btn primary" id="vcRec">● Record</button></div>
+    <p class="big" id="vcFirst" style="margin:8px 0 2px"></p><p class="cue" id="vcTarget"></p>
+    <div class="vmeter"><i id="vcLiveM"></i></div><canvas id="vcCv" width="700" height="110" style="width:100%;height:110px;background:var(--bg);border:1px solid var(--line);border-radius:12px;display:block"></canvas>
+    <p id="vcLive" class="cue" style="font-style:italic;min-height:1.4em;margin-top:8px"></p><p id="vcErr" style="color:#FFB4BD;font-size:.9rem;margin:6px 0 0"></p></div>
+  <div class="card" id="vcOut" hidden><div class="eb"><span>Verdict</span><span id="vcWhen"></span></div><div id="vcVerd"></div><p id="vcSaid" class="cue" style="margin-top:10px"></p></div>
+  <div class="card"><div class="eb"><span>What the numbers mean</span><span>honest ranges</span></div>
+    <div class="lk"><b>Loudness</b><div>Stage: 4–10 dB above your baseline. Under 2, the back row loses you. Over 12, shouting.</div></div>
+    <div class="lk"><b>Tone</b><div>Pitch variety under 8% sounds flat; 10–20% alive; over 25% sing-song. Go up on the questions, down on the full stops, slower and lower on the numbers.</div></div>
+    <div class="lk"><b>Pace</b><div>120–150 words a minute is stage pace.</div></div>
+    <div class="lk"><b>Pauses</b><div>At least one real pause (0.8s+) per slide. After “to four” and “want?”: three seconds.</div></div></div>
+  <div class="card"><div class="eb"><span>Hands and eyes</span><span>the picture is in Practice</span></div>
+    <div class="lk"><b>Resting</b><div>Clicker in the right hand at the waist, elbow soft. Left hand hangs, or rests on the jar on the lectern. Return here every time. Never clasped, never in pockets, never on hips.</div></div>
+    <div class="lk"><b>Four gestures</b><div>Point at Omar (2). Earbuds up at chest height (3). Count three on the left fingers (4). Lift the jar, hold it still, three seconds (9).</div></div>
+    <div class="lk"><b>Eyes</b><div>Three faces, second row: left, centre, right. One full sentence each. Never the ceiling, the floor or the screen behind you. During a clip, look at the room. The floor screen gets a one-second glance for the next title.</div></div></div>
+</section>
+
+<!-- STAGE -->
+<section class="view" id="v-stage" hidden>
+  <div class="frame" id="frame"><img id="stImg" alt="Slide"><video id="stVid" playsinline controls preload="metadata" hidden></video></div>
+  <div class="stagebar">
+    <button class="btn" id="stPrev">‹ Prev</button>
+    <span class="stpos" id="stPos">Slide 1 of 8</span>
+    <button class="btn gold" id="stClip" hidden>▶ Play the phone</button>
+    <button class="btn primary" id="stNext">Next ›</button>
+  </div>
+  <div class="card"><div class="eb"><span id="stEb"></span><span id="stTgt"></span></div><div class="cue" id="stCue"></div><div id="stLines"></div><div class="stage" id="stStage"></div></div>
+  <p class="foot">On the day: the screen on the floor in front of you shows your current slide, your next slide and a countdown, so you never turn round. The clicker: big green button = next, small red = back, the starburst is a laser, leave it alone. Judges stop you at five minutes. Here, arrow keys move slides, space plays the clip. In PowerPoint everything fades in on its own as each slide lands; your clicks are: slide 2 (the scene, then the 86%), slide 3 (three reveals), slides 4–7 (one click starts each clip, exactly as Ben asked: In Click Sequence), slide 8 (voices, then what’s next), slide 9 (close line, then QR). Sixteen clicks in the whole talk. <b>On stage there are no speaker notes</b> (the screens show the current and next slide only) and you will have a clicker, so the words have to be in you; that is what Memorise and Run it are for.</p>
+</section>
+
+<!-- AUDIENCE -->
+<section class="view" id="v-aud" hidden>
+  <div class="card"><div class="eb"><span>Why these</span><span>Pitch · 25%</span></div><p>Judges score a memorable story and a room that leans in. Five minutes allows four moments where the audience does something, not just watches. Each has a fallback, so none can break the talk.</p></div>
+  <div id="aud"></div>
+</section>
+
+<!-- READ / MEMORISE -->
+<section class="view" id="v-script">
+  <div class="tools" id="memotools" hidden>
+    <span>Tap a line to reveal it. </span>
+    <button class="btn" id="hideAll">Hide all</button>
+    <button class="btn" id="showAll">Show all</button>
+    <button class="btn" id="hideHalf">Hide every other line</button>
+    <span id="memoStat"></span>
+  </div>
+  <div id="script"></div>
+</section>
+
+<!-- RUN -->
+<section class="view" id="v-run" hidden>
+  <div class="clock" id="clock">0:00</div>
+  <div class="target" id="target">Press start, then press “Next slide” each time you click the clicker.</div>
+  <div class="bar" id="bar"></div>
+  <div class="legend"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span><span>4:00</span><span>5:00</span></div>
+  <div class="runctl">
+    <button class="btn primary" id="start">Start</button>
+    <button class="btn gold" id="next">Next slide →</button>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+  <div class="delta" id="delta"></div>
+  <div class="card"><div class="eb"><span id="runEb">Slide 1 · Hook</span><span id="runTgt">target 0:00 – 0:30</span></div><div class="big" id="runText"></div><div class="stage" id="runStage"></div></div>
+  <div class="card" id="runLog" hidden><div class="eb"><span>This run</span><span id="runTotal"></span></div><div id="runRows"></div></div>
+</section>
+
+<!-- Q&A -->
+<section class="view qa" id="v-qa" hidden>
+  <div class="tools"><span>Tap a question to see the answer. Say it out loud before you look.</span><button class="btn" id="shuffle">Shuffle</button></div>
+  <div id="qa"></div>
+</section>
+
+<!-- UNFORGETTABLE -->
+<section class="view" id="v-wow" hidden>
+  <div class="card"><div class="eb"><span>The standard</span><span>what the best launches do</span></div><p>The great product launches are remembered for one line, one object and one silence, never for the slides. Apple’s best moments are a presenter holding one thing, saying one sentence, and waiting. Everything below is built on that.</p></div>
+  <div id="wow"></div>
+  <div class="card"><div class="eb"><span>Training plan</span><span>the week that was · the live one is in Practice</span></div><div id="plan"></div></div>
+</section>
+
+<!-- NERVES -->
+<section class="view" id="v-nerves" hidden>
+  <div class="card"><div class="eb"><span>First, the truth</span><span></span></div><p>Nerves do not go away; they turn into energy once you start speaking. Your job is to get through the first twenty seconds on autopilot. After that, the room carries you. Everything here is about making the first twenty seconds automatic and the rest unbreakable.</p></div>
+  <div id="nerves"></div>
+  <div class="card"><div class="eb"><span>If something goes wrong on stage</span><span>it will not matter</span></div><div id="wrong"></div></div>
+</section>
+
+<!-- CHECKLIST -->
+<section class="view" id="v-check" hidden>
+  <div class="card"><div class="eb"><span>Before Friday 12pm</span><span>hard deadline</span></div><div id="ck1"></div></div>
+  <div class="card"><div class="eb"><span>Rehearsal</span><span>every day until the 10th</span></div><div id="ck2"></div></div>
+  <div class="card"><div class="eb"><span>On the day</span><span>10 December</span></div><div id="ck3"></div></div>
+  <p class="foot">Ticks are saved on this device only.</p>
+</section>
+</div>
+
+<script>
+const SLIDES=[
+{n:1,title:'Hook',start:0,end:30,cue:'Walk to centre. The question fades in by itself; your name line follows two seconds later. Look at the room, not the screen.',lines:[
+ 'Hands up if you have ever bought something… <i>and a week later, completely forgotten you had it.</i>',
+ 'Keep it up if it happened this month.',
+ 'I did that every week. So did my eleven-year-old brother. And, it turns out, so did my mum.'],
+ stage:'<b>Pause</b> after the question. Count two seconds. Let the hands go up. The laugh on “so did my mum” is yours to wait for.'},
+{n:2,title:'The problem · Omar',start:30,end:75,cue:'Click to Omar; his name and the three lines fade in on their own. Point at him once. CLICK on “You know the scene” (the italic line). CLICK again on “And it is not a children’s problem” for the 86%.',lines:[
+ 'This is Omar. He is eleven.',
+ 'In November he wanted a pair of trainers. Six hundred and eighty-five dirhams.',
+ 'He knew the price. What he had no idea about was what it cost <i>him</i>.',
+ 'And every family knows this scene. The asking. The “but everyone has them”. The no. And the quiet dinner afterwards. Every family in this room has had that evening, and nobody enjoyed it, least of all the parents.',
+ 'For Omar, those trainers are months of pocket money. Nobody had ever told him that, because nobody says it, in any family, at any age.',
+ 'And it is not a children’s problem. Eighty-six percent of Gen Z made an impulse buy this year. Sixty-two percent of shoppers say they regret theirs.',
+ 'We know prices. We do not know costs. That is the missing conversation, and Hisab starts it, at home.'],
+ stage:'Ben’s note 1: lean into the friction, and do not make it all about Omar. He is the door, not the room: his name here, and once at the end with the money jar, nowhere else. In between it is “you”, “your family”, “at home”. Slow down on “the no” and “the silence at dinner”; look at the parents when you say it. The figures are a 2026 PartnerCentric survey of 1,007 US adults (86% of Gen Z impulse-bought this year; 62% of shoppers regret impulse buys at least sometimes), with a UAE line underneath: 68% of UAE youth say social media drives what they buy (Voyo, 2026). If a judge asks, say “US survey, I could not find a UAE regret figure, so I showed the UAE social-media one next to it.” If you know Omar’s real weekly pocket money, swap “months of pocket money” for the real number of weeks (Dh685 ÷ weekly amount). Only if it is true.'},
+{n:3,title:'The idea · shout it',start:75,end:95,cue:'Click; Dh699 fades in, then the “?”. Hold up the earbuds box. Take the shouts. CLICK → 10 weeks. CLICK → 2 days. CLICK → 200 chocolate bars (wait for the laugh). The last line follows by itself.',lines:[
+ 'Hisab is Arabic for “account”. It also means “work it out”.',
+ 'Hisab takes any price and turns it into something you can feel. These earbuds: six hundred and ninety-nine dirhams. Shout it: how many weeks of pocket money is that?',
+ 'Ten weeks. <i>Or</i> two days of a nine-thousand-dirham salary. <i>Or</i> two hundred Snickers bars.',
+ 'Once you see a price in your own money, you stop and think before you buy. That is the whole point. And then Hisab asks the only question that matters. Need… or want?'],
+ stage:'<b>Pause</b> after “want?”. Do not rush into the next slide. The three columns are: 10 weeks at Dh70 a week, 2 days on a Dh9,000 salary, 200 bars at Dh3.50 each; all three sums are on the slide.'},
+{n:4,title:'Step 1 · Set up',start:95,end:115,cue:'The text fades in by itself. Say the first line, then CLICK once: the clip starts (In Click Sequence, as Ben asked).',lines:[
+ 'So how do you use it? Three steps. Step one: sixty seconds to set up.',
+ 'Your language, six to choose from. Your age. Your pocket money, or your salary and your hours.',
+ 'That one answer changes the whole app. A seven-year-old and a fifty-year-old get two different Hisabs. Adults also get a contract reader and a scam-link check.',
+ 'No account. No bank. Nothing for sale.'],
+ stage:'Clip is 17 seconds. Count the three on your fingers: language, age, money. “Nothing for sale” is a line the judges are listening for.'},
+{n:5,title:'Step 2 · Point it at anything',start:115,end:140,cue:'Click to this slide on “Step two”. Say “real shop, nothing edited”, then CLICK once to start the clip. Your words lead the picture by half a second.',lines:[
+ 'Step two: point it at anything. This is a real shop, on a Saturday. Nothing edited.',
+ 'Watch what happens to a hundred-and-five-dirham price tag. One tap.',
+ 'Hisab reads it… tells you that you can afford it and still have forty-five dirhams left… shows you where it is cheaper…',
+ '…and then asks the only question that matters.'],
+ stage:'Clip is 16 seconds. Narrate outcomes, never clicks. Do not say who is holding the phone; it is “you”.'},
+{n:6,title:'Step 3 · Need or want · then talk about it',start:140,end:175,cue:'AUDIENCE: do the call-and-response on the previous slide’s last beat, then click to the slide, take the “want!”, then CLICK once to start the clip (21 s). The clip ends on the home screen with the “Talk about it at home tonight” card: that is your cue for the family lines.',lines:[
+ 'Step three. Every time Hisab asks, I want you to answer out loud. Ready? Need… <i>or want?</i>',
+ 'Want. Hisab parks it for a week.',
+ 'Seven days later: still want it? What was it again? Who in this room remembers?',
+ 'If you have forgotten, you never really wanted it. Hisab calls that an impulse caught. Seven hundred dirhams, still in your pocket.',
+ 'And then Hisab does the thing no other app does. It sends you home with a question. Tonight’s is: “Ask Mum: what is something you waited a week for, and then didn’t buy?”',
+ '<b>[YOUR FAMILY STORY · one or two true sentences.]</b> For example, if it is true: what Omar asked Mum, what Mum answered, or a rule your family now has (“nothing over a hundred dirhams without a week first”).',
+ 'That is the conversation. The app is just the excuse to have it.'],
+ stage:'Ben’s note 2 lives here: the app gets families talking. The card is real and on screen; a different question appears each day, in the language of the phone. Only tell a story that actually happened; if nothing has yet, say “my brother asked my mum, and she had to think about it for a long time” only if that is true, otherwise skip the story line and keep the question. If the room answers “want”, grin and say “exactly”. If silent, say “want” yourself and move on.'},
+{n:7,title:'For adults · same camera',start:170,end:195,cue:'Click to the slide on “And it is not just for kids”, then CLICK once to start the clip (25 s). Your lines fit inside it.',lines:[
+ 'And it is not just for kids. My mum and my aunt use the same app, with a salary instead of pocket money.',
+ 'Point it at a contract: five points, and the two that cost you money, in red.',
+ 'Paste in a text message about a fine: this one was registered eleven days ago, it is not a government site. Delete it.',
+ 'And a big purchase, two ways, side by side: with interest, and without.'],
+ stage:'This is the slide that tells the finance room the app is for them too. Look at the adults in the front rows while you say it.'},
+{n:8,title:'Proof · and who is next',start:200,end:245,cue:'Click; the question, then 2 → 4, fade in by themselves. Pause three seconds. CLICK once to bring in the three voices, one after another. CLICK again for the “NEXT” line at the bottom.',lines:[
+ 'Did it change anything?',
+ 'Three people in my family used it on their own phones, for nine days. Thirteen real scans.',
+ 'We asked everyone the same question before and after: how confident do you feel talking about money at home, from one to five?',
+ 'The first person to finish both check-ins went from two… <i>to four.</i>',
+ 'My aunt Sarah said it in Arabic. <span class="ar">دلوقتي أنا عارفة بصرف على إيه</span> Now I actually know what I am spending my money on.',
+ 'And Omar: “I actually have money in my money jar now. I am not spending it all anymore.” <span style="opacity:.6">(Omar said “piggy bank”; you say “money jar”, at Ben’s request.)</span>',
+ 'Three people is a start, not proof, and I know it. So here is who is next: my own Year 11 class in January, then twenty families, in all six languages, the same two check-ins. I will have those numbers before the summer.'],
+ stage:'Ben’s note 4: strengthen the evidence, or say who is next. Saying the limit yourself, before a judge does, is the strongest move on this slide. If you have any classmate or other family who has tried it by the 10th, add one sentence about them here (true only). <b>Pause</b> after “to four”. Three full seconds. By 10 December you should have all three after-scores from the app: if so, say “three people, before two point three, after …” and update the slide.'},
+{n:9,title:'Built to last · and the close',start:245,end:290,cue:'Click; the three numbers fade in one by one. CLICK for the close line as you lift the money jar. CLICK for the QR on “take your phone out”.',lines:[
+ 'Could another school run this tomorrow, without me? Yes.',
+ 'The whole app is one open folder on GitHub. A school adds one key and shares a link. Every scan costs less than one fil. Everything you have seen today ran on five dollars of credit.',
+ 'Any school can run it tomorrow: copy the folder, add a key, share the link. One hour. It does not need me, and it never will.',
+ 'Omar still wants the trainers.',
+ 'But Omar still has money in his money jar, and he knows exactly what those trainers cost him.',
+ 'So can every student in this room.',
+ 'Hisab. <i>Do your hisab.</i> Thank you.'],
+ stage:'<b>Stop.</b> Smile. Stay where you are. The questions come to you.'}
+];
+
+SLIDES.forEach(x=>{x.img='slides/s'+x.n+'.jpg'});SLIDES[3].clip='clips/c4.mp4';SLIDES[4].clip='clips/c5.mp4';SLIDES[5].clip='clips/c6.mp4';SLIDES[6].clip='clips/c7.mp4';
+const AUD=[
+ {when:'0:00 · Slide 1',title:'Hands up, twice',what:'“Hands up if you have ever bought something and forgotten it a week later.” Wait. Then: “Keep it up if it happened this month.” Most hands stay up, and the room laughs at itself. Look at the hands, not the screen; point at one person and smile.',fb:'If nobody moves (big halls are shy), put your own hand up first and say “I will go first.”'},
+ {when:'1:15 · Slide 3',title:'Shout the answer',what:'Point at Dh699: “Shout it: how many weeks of a child’s pocket money is that?” Take two or three shouts, repeat the best one back (“Four? Higher.”), then click. “Ten weeks.” Click. “Or two days of a nine-thousand-dirham salary.” The click reveals are built into the slide.',fb:'If the room is silent, answer your own question after two seconds: “Most people say three or four. It is ten.”'},
+ {when:'2:20 · Slide 6',title:'Call and response',what:'Before the second clip: “Every time Hisab asks a question, I want you to answer it out loud. Ready? Need… or want?” Say it slowly; they will say “want”. Play the clip. When the week-later screen appears, ask the room: “Who remembers what it was?”',fb:'If it falls flat, do not repeat it. Move straight into the clip; the clip carries the slide.'},
+ {when:'4:40 · Slide 9',title:'Scan it now',what:'“Take your phone out. That QR code is the real app; it is live right now. Point it at the person next to you, at your coffee, at anything in this room. Do your hisab.” Leave the QR on screen through the questions, so the judges can try it while they ask.',fb:'The app runs on your own key, so keep the phone charged and the server up that morning; open hisab-ashen.vercel.app on your phone before you walk on, and if someone asks, hand it over.'},
+ {when:'Questions · if a judge gives you an opening',title:'Quick-fire: “give me anything in this room”',what:'When a judge asks how it works, offer: “Name anything in this room and I will tell you what it costs a Year 7 on a hundred dirhams a week.” Memorise this table and answer in under two seconds. Bubble tea Dh25 = a quarter of a week. Cinema Dh50 = half a week. Hoodie Dh200 = two weeks. Earbuds Dh699 = seven weeks. Console Dh2,580 = half a year. iPhone Dh5,499 = more than a year. For a Dh9,000 salary (Dh51 an hour): bubble tea = half an hour, hoodie = half a day, earbuds = two days, console = six days, iPhone = thirteen days.',fb:'If they name something odd (a chandelier), laugh and say “I would need a very long week” and give the nearest one you know.'},
+ {when:'Bonus · only if the venue mirrors phones',title:'One live scan',what:'If Hub71 lets you mirror your phone to the screen, do one live scan on slide 4 instead of the clip: ask a judge to hold up anything, scan it, read the result aloud. Nothing beats live.',fb:'Decide at the tech check, never on stage. If mirroring is not offered or is flaky, the clip is the plan; it is real footage anyway.'}
+];
+
+const WOW=[
+ {t:'1 · Open with the room, not with you',d:'No “hi, my name is”. Your first word is a question to two hundred people. Your name comes on slide 2, from the eyebrow on the screen, not from your mouth. The audience is in the story before they know who is telling it.'},
+ {t:'2 · One object in your hand',d:'Bring a clear money jar with Omar’s coins in it. Ben’s rule, and now yours: no piggy bank, on screen or in your hand, because the Ministry of Education and the government delegates in the room are sensitive to it. Keep it on the lectern, unseen, until the close. On “Omar still has money in his money jar”, lift it. Hold it still for three seconds. That image is the one photo everyone takes and the one thing judges remember at the vote.'},
+ {t:'3 · A prop for the shout',d:'On slide 3, hold up a real pair of earbuds (the box is fine). “Six hundred and ninety-nine dirhams. Shout it: how many weeks?” People shout at objects more than at slides.'},
+ {t:'4 · The silence after the number',d:'After “two… to four” on the proof slide: stop. Count three full seconds in your head. Do not fill it. A pause that long feels enormous on stage and is exactly how the best presenters make a number land.'},
+ {t:'5 · One line, said three times',d:'“Do your hisab.” Once when you explain the name, once at the impulse-caught moment, and as the very last words. By the third time the room can say it with you. A line said three times is a line that leaves with them.'},
+ {t:'6 · Talk to one person at a time',d:'Pick three friendly faces: left, centre, right. Give each one a full sentence before moving. It reads as confidence from the back row and it stops your eyes drifting to the screen.'},
+ {t:'7 · Move only on purpose',d:'Stand still on the hook. Walk two steps towards the audience on “Meet Omar”. Stand still again for the proof. Come forward one step for the close. Four moves in five minutes, each one meaning something.'},
+ {t:'8 · Let them do something',d:'Hands up, shout the answer, say “want” out loud, scan the QR. Four times they act instead of watch. Nobody else in the final will give the room that much to do.'},
+ {t:'9 · Slow is strong',d:'Speak at seventy percent of the speed that feels natural. On the recording you will sound normal. On stage, rushing is the only tell that someone is fifteen.'},
+ {t:'10 · End, then stop',d:'“Hisab. Do your hisab. Thank you.” Then nothing. No “so yeah”, no “that’s it”, no walking off. Stand there, smile, hold the money jar, and wait for the applause to come to you.'}
+];
+const PLAN=[
+ ['Thu 26 (today)','Send the new deck to Ben tonight, not tomorrow: ben@squirreledu.co, copy events@squirreledu.co, with your accompanying adult’s name and mobile. Tell him the clips are now set to Start → In Click Sequence, exactly as he asked, and ask him to test it with the right arrow on their laptop. Read the full script aloud twice, from the Stage tab.'],
+ ['Fri 27 by 12pm','Deadline for the final deck. From now the slides do not change; only you do. Reply to anything Ben flags the same hour.'],
+ ['Sat 28 – Sun 29','Memorise mode: hide every other line, then all. Learn the opening twenty seconds and the close until you can say them while doing something else.'],
+ ['Mon 30 – Wed 3','Run it mode, once a day, standing, with a clicker or the phone, in front of one person. Aim for 4:40 to 4:50 three days running.'],
+ ['Thu 4 – Sat 6','Judges’ questions: someone fires them at random, including the two hard ones. Answer standing, in under thirty seconds each.'],
+ ['Sun 7 – Tue 9','Two full dress runs a day in the clothes you will wear, with the money jar and the earbuds. Record one and watch it with the sound off: that is what the judges see.'],
+ ['Wed 9 evening','One run only. Then stop. Pack: phone charged with Hisab open, earbuds, money jar, water, clicker, printed script in your pocket that you will not look at.'],
+ ['Thu 10','Tech check: ask about phone mirroring, test the three phones in the deck, find your front screen. Then breathe. You have done this twenty times.']
+];
+const NERVES=[
+ {t:'Memorise the first twenty seconds cold',d:'The hook and “I did that every week. So did my eleven-year-old brother” must come out even if your mind goes blank. Say them in the shower, in the car, walking to school. After those lines the fear drops; it always does.'},
+ {t:'Box breathing in the wings',d:'Four seconds in through the nose, hold four, out four, hold four. Five rounds while the team before you is on. It lowers your heart rate measurably; it is what pilots and surgeons use before the hard bit.'},
+ {t:'Rename it',d:'A racing heart before you speak is the same chemistry as excitement. Say to yourself, out loud if you can, “I am excited”. People who do this are rated as better speakers in studies than people who tell themselves to calm down.'},
+ {t:'Start slow on purpose',d:'Your first sentence at seventy percent speed, with a full stop at the end. Fast first sentences are what nerves sound like; a slow one tells the room, and you, that you are in charge.'},
+ {t:'Plant your feet',d:'Both feet flat, shoulder-width, weight even. Shaky knees come from locked legs and shifting weight. If your hands shake, hold the clicker in one and let the other rest on the lectern or hold the prop.'},
+ {t:'Find your three faces early',d:'Walk on, find one kind face on the left, one in the middle, one on the right. Those are the three people you are talking to. The other two hundred are background.'},
+ {t:'Rehearse more than feels necessary',d:'Confidence is not a feeling you wait for; it is the memory of having done it twenty times. By the 10th you will have run this talk more often than most adults rehearse anything. That is where the calm comes from.'},
+ {t:'Water, and the morning',d:'Eat breakfast, sip water before you walk on (a dry mouth is the first thing nerves do), and no energy drinks. Arrive early enough to stand on the stage when it is empty and look at the seats.'}
+];
+const WRONG=[
+ ['There are no notes on the stage screens','Correct, and planned for: the screens show the current slide and the next one only. Every slide title is your first line, and the clips carry 90 seconds of the talk on their own. This is why Memorise mode exists.'],
+ ['A clip does not start','You may simply not have clicked yet: each clip needs one press after the text. If it still does not move, press → once more: the first frame stays on screen as a still, so narrate it. “Here Hisab has read the tag…” Nobody in the audience knows it was meant to move.'],
+ ['You lose your place','Look down at the front screen, find the slide title, say the title’s line. Every slide title is a sentence you can start from: “Point it at anything.” Then carry on.'],
+ ['Nobody shouts or raises a hand','Answer your own question after two seconds, smiling. “Most people say four. It is ten.” The audience assumes that was the plan.'],
+ ['You go blank completely','Breathe once, look at a friendly face and say “Let me show you.” Click. The next slide tells you what to say.'],
+ ['A judge asks something you cannot answer','“I don’t know yet. Here is how I would find out.” The guide itself says this is the right answer.'],
+ ['You run over time','On slide 9, cut the three numbers and go straight to Omar. The close is the only part that cannot be cut.']
+];
+const QA=[
+ {q:'How do you know it actually changed anything?',a:'One sentence: the people who used it for nine days went from two to four out of five on how confident they feel talking about money at home, and their own History shows wants parked instead of bought, Dh3,598 in my aunt’s case. Then the honest part: three people, which is small, so the next step is twenty more families and the same before-and-after.',hint:'Lead with the before/after, admit the sample size yourself before they do.'},
+ {q:'How many people have used it, and for how long?',a:'Three people, not counting me: my brother who is eleven, my aunt and my mum. Nine days, 15 to 23 November, thirteen scans between them, on their own phones. Small and real.',hint:'Be exact. Never round up.'},
+ {q:'How do you keep users’ information safe?',a:'Everything stays on the phone. There is no account and no sign-up; names and ages never leave the device. A photo is sent to the AI to read the price and is not kept. The only thing our server stores is one anonymous line per decision: an ID, the action, the amount, the date. A parent can add a child under 13 and sees only their level, never their scans. There is a passcode, and a one-tap “delete everything”.',hint:'Say “nothing leaves the phone except the photo, and the photo is not kept”.'},
+ {q:'What already exists, and why is yours better?',a:'Budget apps exist: they work after you have spent, by reading your bank. Price-comparison apps exist: they tell you the price somewhere else. Hisab works before you spend, with no bank, and it translates the price into your own time, then makes you wait a week on a want. Nobody else asks need-or-want at the shelf.',hint:'Name the alternative, then the edge: before, not after; your time, not a price.'},
+ {q:'Why would a student choose this over their phone?',a:'It is on their phone; it is a web app, no download, and it takes sixty seconds. Students already photograph everything. The difference is that the camera answers back in their money. And it is built around them: a buddy, levels, a passport, no lectures.',hint:'Show you know your audience: it has to be instant and it has to be theirs.'},
+ {q:'How did you use AI, and what did you do yourselves?',a:'The idea, the name, the design, every feature and all the testing were mine. I used Claude as my coding partner: it wrote the code to my instructions over two weeks while I tested and corrected it. Inside the app, Claude Haiku reads the photo. In the film, the narrator is an AI voice; the opening is me.',hint:'Be open. Judges reward honesty here, and it is in your declaration already.'},
+ {q:'What didn’t work, and what did you change?',a:'My first store test failed on almost every item, because I had told the AI never to guess a price, so anything without a tag came back as “couldn’t read that”. I changed it the same day: it now recognises the item and gives a typical UAE price, marked with a ≈, and there is a type-the-price fallback. Also the language setting only changed the AI at first, not the screens; now the whole app is translated.',hint:'One concrete lesson, with the fix and the date.'},
+ {q:'Who did what in your team?',a:'I entered on my own. I designed it, directed the build, tested it in shops and at home, recorded the film and wrote the evidence. My brother, mum and aunt were my testers, not my team.',hint:'Short and confident. Being solo is a strength here.'},
+ {q:'Who keeps it going after you leave school?',a:'The app itself needs nothing from me: it is one open folder and a key. At school, a teacher sponsor and the next year group: I hand the folder and the key to a Year 10 student each June, and the teacher holds the login. The teacher I would ask is [name].',hint:'Have a real teacher’s name ready before the 10th; that is the whole answer.'},
+ {q:'Could another school use it tomorrow?',a:'Yes. Copy the folder from GitHub, add an AI key, share the link: about an hour. Cost is under a fil per scan, so Dh20 covers a year group for a term. The README has the steps.',hint:'Steps, time and cost in one breath.'},
+ {q:'If a sponsor backed you, what would you do first?',a:'One thing: run the before-and-after with twenty families across the six languages, especially Tagalog and Nepali households, and publish the numbers. Not features. Proof.',hint:'One specific step, not a wish list.'},
+ {q:'What one thing should we remember?',a:'We all know prices. Almost none of us know costs. Hisab turns a price into your time, and asks you to do your hisab before you spend.',hint:'Your closing line. Say it the same way every time.'},
+ {q:'Your weakest point: the dates on one tester’s history look close together. Were these real?',a:'Yes. Every scan was done by that person on their phone. My aunt did several in one sitting, which is what a real adult does when she tries something new. The History screen records the device time; I have not edited any record, and the CSV exports are available.',hint:'Calm, factual, no defensiveness. Only say what is true.'},
+ {q:'Isn’t the AI sometimes wrong about prices?',a:'Yes, and the app says so: estimates carry a ≈ and the line “typical price, no tag seen”. When a tag is visible it uses the tag. The point is not the exact dirham; it is the translation into weeks of pocket money, which is right even if the price is ten percent off.',hint:'Own the limit, then explain why it doesn’t break the idea.'}
+];
+
+const CHECK={ck1:['Deck sent to ben@squirreledu.co, copy events@squirreledu.co, with my accompanying adult’s name and mobile (today if possible, 12pm Friday at the latest)','Told Ben: clips are set to In Click Sequence as he asked; please test with the right arrow on your laptop','Opened the .pptx in desktop PowerPoint on a different computer, pressed only →, and each of the four clips started on its click','Written my one true family story into slide 6’s lines (or decided to keep just the question)','Compress Media done (File → Info) if the file is over 25 MB','Slide 8 (proof) updated with all three after-scores if they are in'],
+ck2:['Full run, out loud, timed: under 4:50 (9 slides, 4 clips)','Ran it once with Memorise set to “hide all”','Answered all 14 questions out loud without looking','Practised with a clicker or phone-clicker app','Recorded myself once on video and watched it back'],
+ck3:['Water. Charged phone with Hisab open, in case they ask to see it live','Know which front screen shows my slides','Face the audience; touch, turn, talk','Pause after “to four” and after “want?”','Smile at the end and wait for the questions']};
+
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const store={get(k,d){try{const v=localStorage.getItem('hisab-rehearsal.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('hisab-rehearsal.'+k,JSON.stringify(v))}catch{}}};
+const firsts=t=>t.replace(/<[^>]+>/g,'').split(/\s+/).map(w=>w[0]||'').join(' ');
+
+// script
+$('#script').innerHTML=SLIDES.map(s=>`<article class="card" data-slide="${s.n}"><div class="eb"><span>Slide ${s.n} · ${s.title}</span><span>${fmt(s.start)} – ${fmt(s.end)}</span></div><div class="cue"><b>Cue:</b> ${s.cue}</div>${s.lines.map((l,i)=>`<span class="line" tabindex="0" data-first="${firsts(l)}">${l}</span>`).join('')}<div class="stage">${s.stage}</div></article>`).join('');
+let memo=false;
+const setMemo=on=>{memo=on;$('#script').classList.toggle('memo',on);$('#memotools').hidden=!on;if(!on)$$('.line').forEach(l=>l.classList.remove('hid'));stat()};
+const stat=()=>{const all=$$('.line'),hid=all.filter(l=>l.classList.contains('hid')).length;$('#memoStat').textContent=memo?`${all.length-hid} of ${all.length} lines showing`:''};
+$$('.line').forEach(l=>{const t=()=>{if(memo){l.classList.toggle('hid');stat()}};l.addEventListener('click',t);l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+$('#hideAll').onclick=()=>{$$('.line').forEach(l=>l.classList.add('hid'));stat()};
+$('#showAll').onclick=()=>{$$('.line').forEach(l=>l.classList.remove('hid'));stat()};
+$('#hideHalf').onclick=()=>{$$('.line').forEach((l,i)=>l.classList.toggle('hid',i%2===1));stat()};
+
+// modes
+const views={practice:'v-practice',coach:'v-coach',voice:'v-voice',wow:'v-wow',nerves:'v-nerves',stage:'v-stage',read:'v-script',memo:'v-script',run:'v-run',qa:'v-qa',aud:'v-aud',check:'v-check'};
+function mode(m){for(const k in views)$('#'+views[k]).hidden=true;$('#'+views[m]).hidden=false;$$('nav button').forEach(b=>b.setAttribute('aria-pressed',b.id==='m-'+m));setMemo(m==='memo');store.set('mode',m);if(m==='run')paintRun();if(m==='stage')paintStage();if(m==='practice')paintPractice();if(m==='coach')paintCoach();if(m==='voice')paintVoice()}
+$$('nav button').forEach(b=>b.onclick=()=>mode(b.id.slice(2)));
+
+// practice mode
+const FIRST=['Hands up if you have ever bought something… and a week later, completely forgotten you had it.','This is Omar. He is eleven.','Six hundred and ninety-nine dirhams. Shout it: how many weeks of pocket money is that?','Step one: sixty seconds to set up.','Step two: point it at anything. A real shop, nothing edited.','Step three. Every time Hisab asks, you answer. Ready? Need… or want?','And it is not just for kids.','Did it change anything?','Could another school run this tomorrow, without me? Yes.'];
+const HOOKS=[['hands up, twice','me · brother · mum','laugh, then go'],['trainers Dh685','knew the price, not the cost','every family knows this scene → 86%'],['hisab = account + work it out','earbuds up · shout','10 wk · 2 days · 200 bars → need or want?'],['language · age · money','two different Hisabs','nothing for sale'],['Saturday, real shop','reads · Dh45 left · cheaper','the only question'],['want → parked a week','who remembers? impulse caught','ask Mum tonight · my story'],['mum + aunt, salary','contract 5 points · fake fine · two ways','look at the adults'],['3 people · 9 days · 13 scans','2 → 4 … pause','Sarah (Arabic) · Omar · who is next'],['one folder · <1 fil · 1 hour','lift the money jar','Do your hisab. Thank you. Stop.']];
+const LOCKED=[['Slide 1 · first 20 seconds','Hands up if you have ever bought something… and a week later, completely forgotten you had it. Keep it up if it happened this month. I did that every week. So did my eleven-year-old brother. And, it turns out, so did my mum.'],['Slide 3 · the shout','These earbuds: six hundred and ninety-nine dirhams. Shout it: how many weeks of pocket money is that? … Ten weeks. Or two days of a nine-thousand-dirham salary. Or two hundred Snickers bars. Once you see a price in your own money, you stop and think before you buy. And then Hisab asks the only question that matters. Need… or want?'],['Slide 9 · the close','Omar still wants the trainers. But Omar still has money in his money jar, and he knows exactly what those trainers cost him. So can every student in this room. Hisab. Do your hisab. Thank you.']];
+const PLAN7=[['Wed 3','First lines ×3 with the list, ×3 without. Hooks: write the nine sticky notes tonight.'],['Thu 4','Morning: nine lines from memory. Evening: Run it once with the clips, notes allowed.'],['Fri 5','Locked parts word for word. One full run, no notes. Record it on your phone.'],['Sat 6','Watch the recording once, sound off. Fix one thing. Two runs standing, clicker in hand.'],['Sun 7','Full run for Omar. He tells you where he got bored. Judges’ questions, shuffled, out loud.'],['Mon 8','Dress run ×2 with the money jar and earbuds. Shuffle the first lines and say them cold.'],['Tue 9','One run only, then stop. Pack. Early night.'],['Wed 10','Tech check. Three faces. Slow first sentence. Front screen: current slide, next slide, countdown. Clicker: big green = next, small red = back, never the starburst. Judges stop you at 5:00, so 4:50 is the target.']];
+const BODY=[['Hands','Clicker in the right hand at your waist, not your chest. Left hand loose, or on the jar on the lectern. That is the resting position; come back to it. Four gestures only: point at Omar (2), hold up the earbuds (3), count three on your fingers (4), lift the jar (9). Never clasped in front, never in pockets.'],['Eyes','Three faces, left, centre, right: one full sentence each, then move. When a clip plays, look at the audience, not the screen; you are telling them what is happening. Glance down at the front screen only for the next title.'],['Pointing','Two things only: Omar’s photo and the earbuds in your hand. Never at the screen behind you; it turns your back on the room.'],['Voice','Breathe from your stomach: a hand on your belly should push out. Aim at the back wall. Seventy percent of your natural speed; it sounds normal from the seats. End sentences with your voice going down, not up. Hum for ten seconds and sip water before you walk on.'],['Feet','Both flat, shoulder-width, weight even. Still for the hook, two steps forward for Omar, still for the proof, one step forward for the close.'],['Nerves, in the wings','Box breathing, five rounds: in 4, hold 4, out 4, hold 4. Say “I am excited” out loud. First sentence slow, with a full stop. After twenty seconds it turns into energy; it always does.']];
+const QUOTES=[['Do the thing you fear, and the death of fear is certain.','Ralph Waldo Emerson'],['It always seems impossible until it is done.','Nelson Mandela'],['Speak slowly. The pause is where they lean in.','every great speaker'],['You have been practising this since the day Omar wanted the trainers.','true'],['Fear is excitement without the breath.','Fritz Perls'],['Nobody in that room knows what you were going to say. Only you do.','so a stumble is invisible'],['Courage is not the absence of fear, but the judgment that something else is more important.','Ambrose Redmoon'],['Whether you think you can, or you think you can’t, you’re right.','Henry Ford'],['You don’t have to be great to start, but you have to start to be great.','Zig Ziglar'],['Nerves mean you care. That is all they mean.','Ben, more or less'],['Omar still has money in his jar.','You. Nobody else on that stage can say that about something they built.']];
+let flOrder=[0,1,2,3,4,5,6,7,8];
+function paintPractice(){
+  const days=Math.max(0,Math.ceil((new Date(2026,11,10)-new Date())/864e5));$('#daysLeft').textContent=days?`${days} day${days===1?'':'s'} to go`:'today';
+  $('#firstLines').innerHTML=flOrder.map(i=>`<div class="fl hid" data-i="${i}"><div class="n">${i+1}</div><div><span class="k">${SLIDES[i].title}</span><div class="t">${FIRST[i]}</div></div></div>`).join('');
+  $$('#firstLines .fl').forEach(f=>f.onclick=()=>f.classList.toggle('hid'));
+  $('#hooks').innerHTML=HOOKS.map((h,i)=>`<div class="hk"><div class="n">${i+1}</div><div class="ti">${SLIDES[i].title}</div><ul>${h.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  $$('#hooks .hk').forEach(h=>h.onclick=()=>h.classList.toggle('open'));
+  $('#locked').innerHTML=LOCKED.map(l=>`<div class="lk hid"><b>${l[0]}</b><div class="tx">${l[1]}</div></div>`).join('');
+  $$('#locked .lk').forEach(l=>l.onclick=()=>l.classList.toggle('hid'));
+  $('#body').innerHTML=BODY.map(b=>`<div class="lk"><b>${b[0]}</b><div style="font-size:1rem">${b[1]}</div></div>`).join('');
+  $('#quotes').innerHTML=QUOTES.map(q=>`<div class="lk"><div class="tx" style="cursor:default">“${q[0]}”</div><div class="cue" style="margin:4px 0 0">${q[1]}</div></div>`).join('');
+  $('#plan7').innerHTML=PLAN7.map(p=>`<div class="check" style="gap:14px"><b style="min-width:4.5em;color:var(--gold)">${p[0]}</b><span>${p[1]}</span></div>`).join('');
+  paintStreak()}
+function dayKey(d){return d.toISOString().slice(0,10)}
+function paintStreak(){const log=store.get('practice',{});const out=[];for(let i=0;i<8;i++){const d=new Date(2026,11,3+i);const k=dayKey(d);const n=log[k]||0;out.push(`<i class="${n?'on':''} ${k===dayKey(new Date())?'today':''}" title="${k}: ${n} drill${n===1?'':'s'}"></i>`)}const today=log[dayKey(new Date())]||0;$('#streak').innerHTML=`<span>Dec 3 → 10</span>${out.join('')}<span>${today?`${today} drill${today===1?'':'s'} today`:'nothing yet today'}</span>`}
+function logDrill(){const log=store.get('practice',{});const k=dayKey(new Date());log[k]=(log[k]||0)+1;store.set('practice',log);paintStreak()}
+$('#fl-hide').onclick=()=>$$('#firstLines .fl').forEach(f=>f.classList.add('hid'));
+$('#fl-show').onclick=()=>$$('#firstLines .fl').forEach(f=>f.classList.remove('hid'));
+$('#fl-shuffle').onclick=()=>{flOrder=[...flOrder].sort(()=>Math.random()-.5);paintPractice()};
+$('#fl-done').onclick=()=>{logDrill();$('#fl-done').textContent='Saved ✓ again tonight';setTimeout(()=>$('#fl-done').textContent='I said all nine ✓',2500)};
+$('#hk-done').onclick=()=>{logDrill();$('#hk-done').textContent='Saved ✓';setTimeout(()=>$('#hk-done').textContent='I knew all nine ✓',2500)};
+
+// coach mode
+const KEYS=[['hands up','forgotten','month','every week','brother','mum'],['omar','eleven','trainers','685','price','cost','scene','everyone','dinner','86','62','prices','costs','conversation'],['hisab','account','699','weeks','ten','two days','salary','200','chocolate','feel','need','want'],['sixty seconds','language','age','pocket money','salary','seven','fifty','contract','scam','account','bank','sale'],['point','real shop','saturday','105','tap','afford','45','cheaper','question'],['need','want','parks','week','seven days','remember','forgotten','impulse','700','pocket','home','ask mum','conversation','excuse'],['adults','mum','aunt','salary','contract','five points','red','fine','eleven days','government','delete','interest'],['three people','nine days','thirteen','before','after','confident','one to five','two','four','sarah','arabic','omar','jar','start','proof','class','january','twenty families','six languages'],['school','tomorrow','folder','github','key','link','fil','five dollars','hour','trainers','jar','every student','do your hisab','thank you']];
+const FILL=/\b(um+|uh+|erm|like|basically|literally|you know|so yeah|kind of|sort of)\b/gi;
+let dict=null,sampleFn=null,tts=null,recOn=false,recStart=0,finalText='',coachAttempt=null,dictUnsubs=[];
+(async()=>{try{if(!window.claude||!claude.use)throw 0;dict=await claude.use('dictation');sampleFn=await claude.use('sample');tts=await claude.use('tts')}catch{}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('#coachStatus').textContent=dict?'mic: ready':SR?'mic: browser':'mic: not here, type instead';if(!dict&&!SR)$('#recBtn').hidden=true;if(!sampleFn)$('#askCoach').textContent='Mark it (no coach here)'})();
+function paintCoach(){const sel=$('#coachSlide');if(!sel.options.length){sel.innerHTML=SLIDES.map((x,i)=>`<option value="${i}">Slide ${x.n} · ${x.title}</option>`).join('');sel.value=store.get('coachSlide',0);sel.onchange=()=>{store.set('coachSlide',sel.value);paintCoach()}}
+  const x=SLIDES[+sel.value];$('#coachLines').innerHTML=x.lines.map(l=>`<span class="line hid" data-first="${firsts(l)}">${l}</span>`).join('');$$('#coachLines .line').forEach(l=>l.onclick=()=>l.classList.toggle('hid'));$('#coachOut').hidden=true;$('#live').textContent='';$('#typed').value='';const log=store.get('coachRuns',[]);$('#coachLog').textContent=log.length?`${log.length} attempt${log.length===1?'':'s'} · best ${Math.max(...log.map(r=>r.pct))}%`:'no attempts yet'}
+$('#revealBtn').onclick=()=>$$('#coachLines .line').forEach(l=>l.classList.remove('hid'));
+$('#againBtn').onclick=()=>{if(recOn)stopRec();finalText='';coachAttempt=null;$('#coachOut').hidden=true;$('#live').textContent='';$('#typed').value='';$('#coachFb').textContent='';$$('#coachLines .line').forEach(l=>l.classList.add('hid'))};
+$('#resetLog').onclick=()=>{store.set('coachRuns',[]);$('#coachLog').textContent='no attempts yet';$('#againBtn').click()};
+let sr=null;
+$('#recBtn').onclick=async()=>{if(recOn){stopRec();return}finalText='';$('#live').textContent='Listening… say the slide.';recOn=true;recStart=Date.now();$('#recBtn').textContent='■ Stop';$('#recBtn').classList.add('rec');
+  if(dict){try{dictUnsubs.forEach(u=>{try{u()}catch{}});dictUnsubs=[dict.onPartial(e=>{$('#live').textContent=(finalText+' '+e.text).trim()}),dict.onFinal(e=>{finalText=(finalText+' '+e.text).trim();$('#live').textContent=finalText}),dict.onState(e=>{if(e.state==='idle'&&recOn)finishRec()})];await dict.start()}catch(err){recOn=false;$('#recBtn').textContent='● Record';$('#recBtn').classList.remove('rec');$('#live').textContent=err&&err.code==='not_granted'?'Mic not allowed. Type it below instead.':'Could not start the mic. Type it below instead.'}}
+  else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;sr=new SR();sr.lang='en-AE';sr.continuous=true;sr.interimResults=true;sr.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){(e.results[i].isFinal?f+=' ':p+=' ');(e.results[i].isFinal?f:p);if(e.results[i].isFinal)f+=e.results[i][0].transcript;else p+=e.results[i][0].transcript}finalText=f.trim();$('#live').textContent=(f+' '+p).trim()};sr.onend=()=>{if(recOn)finishRec()};sr.onerror=()=>{if(recOn){recOn=false;$('#recBtn').textContent='● Record';$('#recBtn').classList.remove('rec');$('#live').textContent='Mic error. Type it below instead.'}};try{sr.start()}catch{}}};
+async function stopRec(){if(dict){try{await dict.stop()}catch{}}else if(sr){try{sr.stop()}catch{}}finishRec()}
+function finishRec(){if(!recOn)return;recOn=false;$('#recBtn').textContent='● Record';$('#recBtn').classList.remove('rec');const secs=(Date.now()-recStart)/1000;const text=(finalText||$('#live').textContent||'').replace(/^Listening….*$/,'').trim();if(!text){$('#live').textContent='I did not catch any words. Try again, closer to the mic, or type it.';return}mark(text,secs)}
+$('#markBtn').onclick=()=>{const t=$('#typed').value.trim();if(t)mark(t,0)};
+function mark(text,secs){const i=+$('#coachSlide').value,x=SLIDES[i];const low=' '+text.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ')+' ';const keys=KEYS[i];const hit=keys.filter(k=>low.includes(' '+k+' ')||low.includes(k));const miss=keys.filter(k=>!hit.includes(k));const pct=Math.round(hit.length/keys.length*100);const words=text.split(/\s+/).filter(Boolean).length;const wpm=secs?Math.round(words/secs*60):0;const fillers=(text.match(FILL)||[]).length;const target=x.end-x.start;
+  const pace=!secs?null:wpm>175?['Too fast','Slow down. Stage speed is 120–150. You were at '+wpm+'. Put a full stop at the end of every sentence and breathe in it.']:wpm>150?['A bit fast','Nearly there. Aim for 130. One beat longer on every full stop.']:wpm>=110?['Just right','This is stage pace. Keep exactly this.']:wpm>=85?['Slow, and that is fine','Slow reads as calm from the seats. Only speed up if you ran over time.']:['Too slow / hesitant','Long gaps. Say the hook, then the next one; do not search for the perfect word.'];
+  const timing=!secs?null:secs<target*0.6?['Ran short','You said '+Math.round(secs)+'s of a '+target+'s slide: beats were skipped. Check the ✗ list.']:secs>target*1.3?['Ran long','You took '+Math.round(secs)+'s on a '+target+'s slide. Cut a sentence, not the pauses.']:['On time',Math.round(secs)+'s against '+target+'s.'];
+  coachAttempt={i,text,secs,pct,hit,miss,wpm,fillers,target,pace,timing};$('#coachOut').hidden=false;$('#coachTime').textContent=secs?`${fmt(secs)} spoken · target ${target}s`:'typed';$('#coachSaid').textContent='“'+text+'”';
+  $('#coachScore').innerHTML=`<div><b>${pct}%</b><small>hooks hit</small></div>${secs?`<div><b>${wpm}</b><small>words / min ${wpm>170?'· too fast':wpm&&wpm<110?'· slow, good':''}</small></div><div><b>${Math.round(secs)}s</b><small>of ${target}s</small></div>`:''}<div><b>${fillers}</b><small>fillers (um, like…)</small></div>`;
+  $('#coachHooks').innerHTML=(pace?`<div class="lk"><b>Pace · ${pace[0]}</b><div>${pace[1]}</div></div><div class="lk"><b>Time · ${timing[0]}</b><div>${timing[1]}</div></div>`:`<div class="lk"><b>Pace</b><div>Typed, so no pace. Record it to get told if you were too fast or too slow.</div></div>`)+`<div class="lk"><b>Fillers · ${fillers}</b><div>${fillers===0?'None. Clean.':fillers<=2?'A couple. Replace each with a breath.':'Every “um” and “like” is a breath you did not take. Pause instead; silence sounds like confidence.'}</div></div><div class="lk"><b>Hooks · ${pct}%</b><div>`+hit.map(k=>`<span class="hk-hit">✓ ${k}</span>`).join('')+miss.map(k=>`<span class="hk-miss">✗ ${k}</span>`).join('')+`</div></div>`;$('#coachFb').textContent='';$('#hearCoach').hidden=true;
+  const log=store.get('coachRuns',[]);log.push({i,pct,when:Date.now()});store.set('coachRuns',log.slice(-60));logDrill();$('#coachLog').textContent=`${log.length} attempt${log.length===1?'':'s'} · best ${Math.max(...log.map(r=>r.pct))}%`;
+  if(!sampleFn){$('#coachFb').innerHTML=localVerdict()}}
+function localVerdict(){const a=coachAttempt;const x=SLIDES[a.i];let v=(a.pace?a.pace[0]+'. '+a.pace[1]+' ':'')+(a.timing?a.timing[0]+'. ':'')+(a.pct>=80?'That is the slide. ':a.pct>=50?'The shape is there; the detail is not yet. ':'You know where this slide goes, but the hooks are not in your mouth yet. ');if(a.miss.length)v+=`Say these next time: ${a.miss.slice(0,4).join(', ')}. `;if(a.fillers>2)v+=`${a.fillers} fillers: replace each one with a breath. `;if(a.secs&&a.secs<a.target*0.6)v+='Too short: you skipped beats. ';return v+'Again.'}
+$('#askCoach').onclick=async()=>{if(!coachAttempt)return;if(!sampleFn){$('#coachFb').innerHTML=localVerdict();return}const a=coachAttempt,x=SLIDES[a.i];$('#coachBusy').textContent='thinking…';$('#askCoach').disabled=true;try{const script=x.lines.map(l=>l.replace(/<[^>]+>/g,'')).join(' ');const prompt=`You are a warm, direct pitch coach for a 15-year-old girl, Khadeejah, giving a 5-minute pitch for her app Hisab to judges at Abu Dhabi Finance Week. She is nervous. She just said slide ${x.n} ("${x.title}") from memory.\n\nTHE SCRIPT FOR THIS SLIDE:\n${script}\n\nWHAT SHE ACTUALLY SAID (speech-to-text, so ignore spelling):\n${a.text}\n\nSTATS: ${a.secs?Math.round(a.secs)+'s spoken (target '+a.target+'s), '+a.wpm+' words/min, pace verdict: '+a.pace[0]+', timing: '+a.timing[0]+', ':'typed (no pace), '}${a.fillers} filler words, hooks hit: ${a.hit.join(', ')||'none'}; missed: ${a.miss.join(', ')||'none'}.\n\nReply in plain spoken English, under 110 words, no headings, no bullets, no markdown. Four short parts: (1) one specific thing that landed, quoting her words; (2) the one most important thing she missed and the exact phrase to add; (3) tell her plainly whether she was too fast, too slow or just right, using the pace verdict and words/min (stage pace is 120-150), and whether she ran short or long, with one fix; (4) one sentence of real encouragement that is not generic. Do not grade. Be honest and kind.`;let out='';const r=await sampleFn(prompt,{modelTier:'quick',cache:false,onText:u=>{out=u.text;$('#coachFb').textContent=u.text}});$('#coachFb').textContent=r.text||out;if(tts){$('#hearCoach').hidden=false;$('#hearCoach').onclick=()=>{tts.speak(($('#coachFb').textContent||'').slice(0,2000),{voice:'rounded',rate:0.95}).catch(()=>{})}}}catch(err){$('#coachFb').innerHTML=localVerdict()+(err&&err.code==='not_granted'?' (Coach is off for this page; this is the quick version.)':'')}finally{$('#coachBusy').textContent='';$('#askCoach').disabled=false}};
+
+// voice coach (real microphone, inside this page when the browser allows it)
+const VC=SLIDES.map(x=>[`Slide ${x.n} · ${x.title}`,x.lines[0].replace(/<[^>]+>/g,''),x.end-x.start]).concat([['Whole talk','Start from the hook and go to “Thank you”. 4:50 target.',290]]);
+let vcCtx,vcAn,vcStream,vcBuf,vcRaf,vcBase=parseFloat(store.get('vcBase','')||'')||null,vcOn=false,vcT0,vcLv,vcPt,vcPauses,vcMax,vcLast,vcSr=null,vcFinal='',vcInterim='';
+function paintVoice(){const sel=$('#vcSlide');if(!sel.options.length){sel.innerHTML=VC.map((v,i)=>`<option value="${i}">${v[0]}</option>`).join('');sel.onchange=vcPaint}vcPaint();if(vcBase){$('#vcCal').textContent='baseline '+vcBase.toFixed(1)+' dB';$('#vcCalOut').textContent='Saved. Re-do it if you change rooms.'}}
+function vcPaint(){const v=VC[+$('#vcSlide').value];$('#vcFirst').textContent=v[1];$('#vcTarget').textContent=`Target ${v[2]} seconds. Say the whole slide from memory.`}
+async function vcMicOn(){if(vcStream)return true;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no');vcStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});vcCtx=new (window.AudioContext||window.webkitAudioContext)();const src=vcCtx.createMediaStreamSource(vcStream);vcAn=vcCtx.createAnalyser();vcAn.fftSize=2048;src.connect(vcAn);vcBuf=new Float32Array(vcAn.fftSize);$('#vcMic').textContent='mic: on';return true}catch(e){$('#vcMic').textContent='mic: words only here';$('#vcErr').innerHTML='Inside the Claude app this page may only listen for <b>words</b>, not sound level, so here it measures <b>pace, pauses, time and fillers</b> (press Record below as normal). Loudness and tone need a real microphone: open the file <b>voice-coach.html</b> from the chat in Chrome on the Mac, allow the mic once, and that page gives the full verdict. Nothing to install.';return false}}
+const vcRms=()=>{vcAn.getFloatTimeDomainData(vcBuf);let s=0;for(let i=0;i<vcBuf.length;i++)s+=vcBuf[i]*vcBuf[i];return Math.sqrt(s/vcBuf.length)};const vcDb=r=>20*Math.log10(Math.max(r,1e-7));
+function vcPitch(){const sr=vcCtx.sampleRate,b=vcBuf;let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];if(e/b.length<1e-5)return 0;let best=-1,bc=0;const minL=Math.floor(sr/400),maxL=Math.floor(sr/70);for(let L=minL;L<=maxL;L++){let c=0,n1=0,n2=0;for(let i=0;i<b.length-L;i++){c+=b[i]*b[i+L];n1+=b[i]*b[i];n2+=b[i+L]*b[i+L]}const r=c/Math.sqrt(n1*n2||1);if(r>bc){bc=r;best=L}}return bc>0.85?sr/best:0}
+$('#vcCalBtn').onclick=async()=>{if(!await vcMicOn()){$('#vcCalOut').textContent='Baseline needs a real microphone (Mac file). Skip to Step 2 for pace and pauses.';return}const vals=[],t0=Date.now();$('#vcCalBtn').disabled=true;$('#vcCalOut').textContent='Speak normally…';const tick=()=>{const d=vcDb(vcRms());if(d>-55)vals.push(d);$('#vcCalM').style.width=Math.max(0,Math.min(100,(d+60)*1.7))+'%';if(Date.now()-t0<5000)requestAnimationFrame(tick);else{vals.sort((a,b)=>a-b);vcBase=vals[Math.floor(vals.length*0.7)]||-30;store.set('vcBase',vcBase);$('#vcCal').textContent='baseline '+vcBase.toFixed(1)+' dB';$('#vcCalOut').textContent='Baseline saved. Now say a slide, louder than this.';$('#vcCalBtn').disabled=false}};tick()};
+let dOn=false,dT0=0,dLastP=0,dPauses=0,dMax=0,dFinal='',dUnsubs=[];
+async function dictRecord(){const v=VC[+$('#vcSlide').value];if(dOn){try{await dict.stop()}catch{}return}if(!dict){$('#vcErr').textContent+=' (Speech-to-text is not available in this view either; use the Mac file.)';return}dOn=true;dT0=Date.now();dLastP=dT0;dPauses=0;dMax=0;dFinal='';$('#vcRec').textContent='■ Stop';$('#vcRec').classList.add('recing');$('#vcOut').hidden=true;$('#vcLive').textContent='Listening (words only)…';dUnsubs.forEach(u=>{try{u()}catch{}});
+  dUnsubs=[dict.onPartial(e=>{const now=Date.now();const gap=(now-dLastP)/1000;if(gap>=0.8&&dLastP>dT0){dPauses++;dMax=Math.max(dMax,gap)}dLastP=now;$('#vcLive').textContent=(dFinal+' '+e.text).trim()}),dict.onFinal(e=>{dFinal=(dFinal+' '+e.text).trim();dLastP=Date.now();$('#vcLive').textContent=dFinal}),dict.onState(e=>{if(e.state==='idle'&&dOn){dOn=false;$('#vcRec').textContent='● Record';$('#vcRec').classList.remove('recing');setTimeout(dictVerdict,300)}})];
+  try{await dict.start()}catch(err){dOn=false;$('#vcRec').textContent='● Record';$('#vcRec').classList.remove('recing');$('#vcLive').textContent=err&&err.code==='not_granted'?'You said no to the mic for this page; allow it in the page\u2019s Permissions menu to use this.':'Could not start listening. Try once more.'}}
+function dictVerdict(){const secs=(Date.now()-dT0)/1000,v=VC[+$('#vcSlide').value];const text=dFinal.trim(),words=text?text.split(/\s+/).length:0,wpm=words?Math.round(words/secs*60):0,fill=(text.match(/\b(um+|uh+|erm|like|basically|you know|so yeah)\b/gi)||[]).length;if(!words){$('#vcErr').textContent='I did not catch any words. Try again, closer to the phone or laptop.';return}const R=[];
+  if(wpm>175)R.push(['warn',`Too fast · ${wpm} words/min`,'Stage pace is 120–150. A full stop at the end of every sentence, and breathe in it.']);else if(wpm>150)R.push(['amber',`A bit fast · ${wpm} words/min`,'One beat longer on each full stop and you are there.']);else if(wpm>=110)R.push(['ok',`Just right · ${wpm} words/min`,'This is stage pace.']);else R.push(['amber',`Slow · ${wpm} words/min`,'Slow reads as calm. Only speed up if you ran over.']);
+  if(dPauses===0)R.push(['warn','No pauses','Not one gap of 0.8s. After a number or a question, stop for two seconds.']);else R.push([dMax>=1.5?'ok':'amber',`${dPauses} pause${dPauses===1?'':'s'} · longest ${dMax.toFixed(1)}s`,dMax>=1.5?'Good. That is a real pause.':'Make the biggest one longer: after “to four” and after “want?”, hold three seconds.']);
+  R.push([secs<v[2]*0.6||secs>v[2]*1.3?'warn':'ok',`Time · ${Math.round(secs)}s of ${v[2]}s`,secs<v[2]*0.6?'Ran short: you skipped beats.':secs>v[2]*1.3?'Ran long: cut a sentence, keep the pauses.':'On time.']);
+  if(fill)R.push([fill>2?'warn':'amber',`${fill} filler${fill===1?'':'s'}`,'Each um or like is a breath you did not take. Pause instead.']);
+  R.push(['amber','Loudness and tone: not measured here','This view hears words, not volume. For loud/quiet and flat/alive, use voice-coach.html in Chrome on the Mac.']);
+  $('#vcVerd').innerHTML='<div class="vv">'+R.map(r=>`<div><b class="${r[0]}">${r[1]}</b><span>${r[2]}</span></div>`).join('')+'</div>';$('#vcSaid').textContent='You said: “'+text+'”';$('#vcWhen').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('#vcOut').hidden=false;logDrill()}
+$('#vcRec').onclick=async()=>{if(vcOn){vcStop();return}if(!await vcMicOn()){dictRecord();return}$('#vcErr').textContent='';vcOn=true;vcT0=Date.now();vcLv=[];vcPt=[];vcPauses=0;vcMax=0;vcLast=vcT0;vcFinal='';vcInterim='';$('#vcRec').textContent='■ Stop';$('#vcRec').classList.add('recing');$('#vcOut').hidden=true;$('#vcLive').textContent='Listening…';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){vcSr=new SR();vcSr.lang='en-AE';vcSr.continuous=true;vcSr.interimResults=true;vcSr.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript+' ';else p+=e.results[i][0].transcript+' '}vcFinal=f;vcInterim=p;$('#vcLive').textContent=(f+p).trim()};vcSr.onend=()=>{if(vcOn){try{vcSr.start()}catch{}}};try{vcSr.start()}catch{}}
+  const cv=$('#vcCv'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const tgt=VC[+$('#vcSlide').value][2];
+  const loop=()=>{if(!vcOn)return;const now=Date.now(),d=vcDb(vcRms()),t=(now-vcT0)/1000;vcLv.push({t,d});$('#vcLiveM').style.width=Math.max(0,Math.min(100,(d+60)*1.7))+'%';if(d>-45){const gap=(now-vcLast)/1000;if(gap>=0.8){vcPauses++;vcMax=Math.max(vcMax,gap)}vcLast=now;const p=vcPitch();if(p)vcPt.push(p)}const x=Math.min(cv.width-1,t/(tgt*1.3)*cv.width),h=Math.max(0,Math.min(1,(d+60)/50))*cv.height;g.fillStyle=d>-45?'#C9A961':'#3A2430';g.fillRect(x,cv.height-h,2,h);vcRaf=requestAnimationFrame(loop)};loop()};
+function vcStop(){vcOn=false;cancelAnimationFrame(vcRaf);if(vcSr){try{vcSr.onend=null;vcSr.stop()}catch{}}$('#vcRec').textContent='● Record';$('#vcRec').classList.remove('recing');setTimeout(vcVerdict,400)}
+function vcVerdict(){const secs=(Date.now()-vcT0)/1000,v=VC[+$('#vcSlide').value];const voiced=vcLv.filter(l=>l.d>-45).map(l=>l.d).sort((a,b)=>a-b);if(voiced.length<10){$('#vcErr').textContent='I did not hear enough voice. Closer to the mic, and speak up.';return}
+  const lvl=voiced[Math.floor(voiced.length*0.7)],above=vcBase!=null?lvl-vcBase:null;const ps=vcPt.filter(p=>p>70&&p<400).sort((a,b)=>a-b),med=ps[Math.floor(ps.length/2)]||0,sd=ps.length?Math.sqrt(ps.reduce((a,p)=>a+(p-med)*(p-med),0)/ps.length):0,vary=med?sd/med*100:0;
+  const text=(vcFinal+' '+vcInterim).trim(),words=text?text.split(/\s+/).length:0,wpm=words?Math.round(words/secs*60):0,fill=(text.match(/\b(um+|uh+|erm|like|basically|you know|so yeah)\b/gi)||[]).length;const R=[];
+  if(above==null)R.push(['amber','Loudness: no baseline yet','Do Step 1 first, then I can tell you if you were loud enough.']);else if(above<2)R.push(['warn',`Too quiet · ${above.toFixed(1)} dB above normal`,'That is your talking voice. The back row will not hear it. Breathe from your stomach and aim at the far wall; you want 4–10 dB above.']);else if(above<4)R.push(['amber',`A bit quiet · ${above.toFixed(1)} dB above normal`,'Nearly. One more notch. Talk to the person at the back door.']);else if(above<=11)R.push(['ok',`Loud enough · ${above.toFixed(1)} dB above normal`,'This carries. Keep this level.']);else R.push(['warn',`Too loud · ${above.toFixed(1)} dB above normal`,'This is shouting. Two notches down; the mic does the rest.']);
+  if(med){if(vary<8)R.push(['warn',`Flat tone · ${vary.toFixed(0)}% pitch variety`,'Monotone. Up on the questions (“need… or want?”), down on the full stops. Numbers slower and lower.']);else if(vary<=22)R.push(['ok',`Alive · ${vary.toFixed(0)}% pitch variety`,'Your voice moves. That is what keeps people listening.']);else R.push(['amber',`Sing-song · ${vary.toFixed(0)}% pitch variety`,'A bit much. Keep the rises for the questions only.'])}
+  if(wpm){if(wpm>175)R.push(['warn',`Too fast · ${wpm} words/min`,'Stage pace is 120–150. A full stop at the end of every sentence, and breathe in it.']);else if(wpm>150)R.push(['amber',`A bit fast · ${wpm} words/min`,'One beat longer on each full stop and you are there.']);else if(wpm>=110)R.push(['ok',`Just right · ${wpm} words/min`,'This is stage pace.']);else R.push(['amber',`Slow · ${wpm} words/min`,'Slow reads as calm. Only speed up if you ran over.'])}else R.push(['amber','Pace: no words recognised','Word counting works in Chrome; here it did not catch words. Time yourself against the target instead.']);
+  if(vcPauses===0)R.push(['warn','No pauses','Not one gap of 0.8s. After a number or a question, stop for two seconds. The pause is where they lean in.']);else R.push([vcMax>=1.5?'ok':'amber',`${vcPauses} pause${vcPauses===1?'':'s'} · longest ${vcMax.toFixed(1)}s`,vcMax>=1.5?'Good. That is a real pause.':'Make the biggest one longer: after “to four” and after “want?”, hold three seconds.']);
+  R.push([secs<v[2]*0.6||secs>v[2]*1.3?'warn':'ok',`Time · ${Math.round(secs)}s of ${v[2]}s`,secs<v[2]*0.6?'Ran short: you skipped beats.':secs>v[2]*1.3?'Ran long: cut a sentence, keep the pauses.':'On time.']);
+  if(fill)R.push([fill>2?'warn':'amber',`${fill} filler${fill===1?'':'s'}`,'Each um or like is a breath you did not take. Pause instead.']);
+  $('#vcVerd').innerHTML='<div class="vv">'+R.map(r=>`<div><b class="${r[0]}">${r[1]}</b><span>${r[2]}</span></div>`).join('')+'</div>';$('#vcSaid').textContent=text?'You said: “'+text+'”':'';$('#vcWhen').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('#vcOut').hidden=false;logDrill()}
+
+// stage mode
+let sidx=store.get('stage',0);
+function paintStage(){const x=SLIDES[sidx];$('#stImg').src=x.img;$('#stVid').hidden=true;$('#stImg').hidden=false;const v=$('#stVid');v.pause();v.removeAttribute('src');v.load();$('#stClip').hidden=!x.clip;$('#stClip').textContent='▶ Play the clip';$('#stPos').textContent=`Slide ${x.n} of ${SLIDES.length}`;$('#stEb').textContent=`Slide ${x.n} · ${x.title}`;$('#stTgt').textContent=`${fmt(x.start)} – ${fmt(x.end)}`;$('#stCue').innerHTML='<b>Cue:</b> '+x.cue;$('#stLines').innerHTML=x.lines.map(l=>`<span class="line">${l}</span>`).join('');$('#stStage').innerHTML=x.stage;store.set('stage',sidx)}
+function playClip(){const x=SLIDES[sidx];if(!x.clip)return;const v=$('#stVid');if(v.hidden){v.src=x.clip;v.hidden=false;$('#stImg').hidden=true;v.play().catch(()=>{});$('#stClip').textContent='■ Back to slide'}else{v.pause();v.hidden=true;$('#stImg').hidden=false;$('#stClip').textContent='▶ Play the clip'}}
+$('#stPrev').onclick=()=>{sidx=Math.max(0,sidx-1);paintStage()};$('#stNext').onclick=()=>{sidx=Math.min(SLIDES.length-1,sidx+1);paintStage()};$('#stClip').onclick=playClip;
+document.addEventListener('keydown',e=>{if($('#v-stage').hidden||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowRight'){sidx=Math.min(SLIDES.length-1,sidx+1);paintStage()}if(e.key==='ArrowLeft'){sidx=Math.max(0,sidx-1);paintStage()}if(e.key===' '){e.preventDefault();playClip()}});
+$('#aud').innerHTML=AUD.map(a=>`<div class="card aud"><div class="eb"><span>${a.when}</span></div><div class="when">${a.title}</div><p>${a.what}</p><div class="fb"><b>If it does not land:</b> ${a.fb}</div></div>`).join('');
+$('#wow').innerHTML=WOW.map(w=>`<div class="card"><div class="when" style="font-family:var(--display);font-size:1.35rem;color:var(--gold2);font-weight:600">${w.t}</div><p style="margin:6px 0 0">${w.d}</p></div>`).join('');
+$('#plan').innerHTML=PLAN.map(p=>`<div class="check" style="gap:14px"><b style="min-width:7.5em;color:var(--gold)">${p[0]}</b><span>${p[1]}</span></div>`).join('');
+$('#nerves').innerHTML=NERVES.map(w=>`<div class="card"><div style="font-family:var(--display);font-size:1.35rem;color:var(--gold2);font-weight:600">${w.t}</div><p style="margin:6px 0 0">${w.d}</p></div>`).join('');
+$('#wrong').innerHTML=WRONG.map(p=>`<div class="check" style="gap:14px;flex-direction:column;gap:2px"><b>${p[0]}</b><span style="color:var(--muted)">${p[1]}</span></div>`).join('');
+// run mode
+let t0=null,tick=null,cur=0,marks=[];
+$('#bar').innerHTML=SLIDES.map(s=>`<span style="flex:${s.end-s.start}" title="Slide ${s.n}"></span>`).join('');
+function paintRun(){const s=SLIDES[cur];$('#runEb').textContent=`Slide ${s.n} · ${s.title}`;$('#runTgt').textContent=`target ${fmt(s.start)} – ${fmt(s.end)}`;$('#runText').innerHTML=s.lines.join('<br>');$('#runStage').innerHTML=s.stage;$$('#bar span').forEach((b,i)=>{b.className=i<cur?'done':i===cur?'now':''})}
+function now(){return t0?(Date.now()-t0)/1000:0}
+function loop(){const t=now();$('#clock').textContent=fmt(t);$('#clock').classList.toggle('over',t>300);const s=SLIDES[cur];const d=Math.round(t-s.start);if(t0)$('#delta').innerHTML=d>8?`You are <b class="late">${d}s behind</b> the plan on this slide. Shorten the next one.`:d<-8?`You are <b>${-d}s ahead</b>. Breathe. Pause more.`:`On time. Target for this slide ends at ${fmt(s.end)}.`}
+$('#start').onclick=()=>{if(t0)return;t0=Date.now();cur=0;marks=[];tick=setInterval(loop,250);paintRun();$('#target').textContent='Speak. Press “Next slide” on every click.';$('#runLog').hidden=true};
+$('#next').onclick=()=>{if(!t0)return;const t=now();marks.push({n:SLIDES[cur].n,title:SLIDES[cur].title,t,planned:SLIDES[cur].end});if(cur<SLIDES.length-1){cur++;paintRun()}else{finish(t)}};
+function finish(total){clearInterval(tick);const t=total;t0=null;$('#runLog').hidden=false;$('#runTotal').textContent=`${fmt(t)} total · ${t<=290?'under 4:50 ✓':t<=300?'under 5:00, tight':'OVER TIME'}`;$('#runRows').innerHTML=marks.map(m=>{const d=Math.round(m.t-m.planned);return `<div class="check" style="justify-content:space-between"><span>Slide ${m.n} · ${m.title}</span><span style="font-variant-numeric:tabular-nums;color:${Math.abs(d)<=8?'var(--ok)':'var(--warn)'}">${fmt(m.t)} (${d>=0?'+':''}${d}s)</span></div>`}).join('');const runs=store.get('runs',[]);runs.push({when:Date.now(),total:t});store.set('runs',runs.slice(-20));$('#target').textContent=`Run ${runs.length} saved. Best so far: ${fmt(Math.min(...runs.map(r=>r.total)))}.`}
+$('#reset').onclick=()=>{clearInterval(tick);t0=null;cur=0;marks=[];$('#clock').textContent='0:00';$('#clock').classList.remove('over');$('#delta').textContent='';$('#target').textContent='Press start, then press “Next slide” each time you click the clicker.';paintRun()};
+paintRun();
+
+// Q&A
+function paintQA(list){$('#qa').innerHTML=list.map((x,i)=>`<div class="card" data-i="${i}"><span class="tag">${i<12?'from the guide':'the hard one'}</span><p class="q" role="button" tabindex="0">${x.q}</p><p class="a" hidden>${x.a}</p><p class="hint">${x.hint}</p></div>`).join('');$$('#qa .q').forEach(q=>{const t=()=>{const a=q.nextElementSibling;a.hidden=!a.hidden};q.onclick=t;q.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}})}
+paintQA(QA);
+$('#shuffle').onclick=()=>paintQA([...QA].sort(()=>Math.random()-.5));
+
+// checklist
+for(const k in CHECK){const saved=store.get(k,[]);$('#'+k).innerHTML=CHECK[k].map((t,i)=>`<label class="check"><input type="checkbox" id="${k}-${i}" ${saved[i]?'checked':''}><span>${t}</span></label>`).join('');$$('#'+k+' input').forEach((c,i)=>c.onchange=()=>{const s=store.get(k,[]);s[i]=c.checked;store.set(k,s)})}
+mode(store.get('mode','practice'));
+</script>
+
+
+</body></html>
