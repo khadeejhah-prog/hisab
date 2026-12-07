@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
   if (image.length > 6_000_000) return res.status(413).json({ error: "Image too large. Resize under 1600px." });
 
   const payload = {
-    model: MODEL, max_tokens: 1000, system: SYSTEM,
+    model: MODEL, max_tokens: 1800, system: SYSTEM,
     messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type, data: image } },
       { type: "text", text: `Profile: ${JSON.stringify(profile)}\nUser note: ${note || "(none)"}\nReply with the JSON object only.` }
@@ -81,7 +81,20 @@ module.exports = async (req, res) => {
       const nudge = { ...payload, messages: [...payload.messages, { role: "user", content: "Your first answer was: " + JSON.stringify(json).slice(0, 1200) + "\n\nLook again, carefully. Is there ANY object, packaging, bottle, can, bar, box, label, logo fragment, food or piece of clothing in the frame, even blurry or cut off? If so, name the single most likely item, estimate its usual UAE retail price in amount_aed, set \"estimated\": true and a low confidence, and use kind \"price\" (or \"menu\"/\"receipt\" if that fits). Only answer \"unclear\" if the frame is truly empty or shows no product at all. Reply with the JSON object only." }] };
       try { const second = await callAI(key, nudge); if (second && second.amount_aed != null && second.kind !== "unclear") { second.second_look = true; json = second; } } catch {}
     }
-    json.model = MODEL;
+    // Third chance: the model usually names the thing even when it refuses a price. Price it by name, text only.
+    if ((json.kind === "unclear" || json.amount_aed == null) && json.kind !== "message") {
+      const guess = String(json.title || json.item || json.guess || "").trim();
+      const words = String(json.simple || json.kid_line || "").match(/\b(airpods|earbuds|headphones|phone|iphone|watch|trainers|shoes|sneakers|bag|bottle|water|chocolate|snack|chips|drink|can|book|pen|highlighter|laptop|tablet|charger|cable|case|jacket|hoodie|t-shirt|shirt|dress|perfume|makeup|lipgloss|lip gloss|toy|lego|console|game|controller|speaker|bike|scooter|ball|cup|mug|coffee|tea|juice|sandwich|burger|pizza|cake|cookie|biscuit|cereal|milk|bread|eggs|rice)\b/i);
+      const name = guess || (words && words[0]) || "";
+      if (name) {
+        try {
+          const byName = await callAI(key, { model: MODEL, max_tokens: 900, system: SYSTEM, messages: [{ role: "user", content: `There is no photo this time. The item is: "${name}" (seen in a photo but the price tag was not visible). Give the usual UAE retail price for a typical mid-range version of it, with "estimated": true, kind "price", typical_low_aed and typical_high_aed, and the normal fields for this profile.\nProfile: ${JSON.stringify(profile)}\nReply with the JSON object only.` }] });
+          if (byName && byName.amount_aed != null) { byName.estimated = true; byName.by_name = name; json = byName; }
+        } catch {}
+      }
+      if (json.amount_aed == null && !json.simple) json.simple = name ? `I think this is ${name}, but I could not pin a price on it. Tap “Tell me what it is” and I will estimate.` : "I could not make out what that is. Fill the frame with the item or its tag, or tell me what it is.";
+    }
+    json.model = MODEL; json.why = json.__stop || null; delete json.__stop;
     return res.status(200).json(json);
   } catch (e) { return res.status(502).json({ error: String(e.message || e), raw: e.raw }); }
 };
@@ -98,7 +111,7 @@ function extractJSON(t){ if(!t) return null; t=String(t).trim().replace(/^```(?:
   return null; }
 async function callAI(key, payload){ // one call, one retry if the model did not return data
   const go=async(p)=>{ const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(),20000); let r; try { r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k])=>k!=="__retried"))),signal:ac.signal}); } catch(err){ clearTimeout(tm); throw new Error(err.name==="AbortError"?"The AI took too long. Try again with better light.":String(err.message||err)); } clearTimeout(tm); const data=await r.json().catch(()=>({})); if(!r.ok){ if((r.status===429||r.status===529||r.status>=500)&&!p.__retried){ await new Promise(res=>setTimeout(res,900)); return go({...p,__retried:true}); } throw new Error(data.error?.message||("AI request failed ("+r.status+")")); } const text=(data.content||[]).map(c=>c.text||"").join(""); let t=text.trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim(); return {text:t, stop:data.stop_reason}; };
-  let a=await go(payload); let j=extractJSON(a.text); if(j) return j;
+  let a=await go(payload); let j=extractJSON(a.text); if(j){ j.__stop=a.stop; return j; } if(a.stop==='max_tokens'){ a=await go({...payload,max_tokens:Math.max(2500,(payload.max_tokens||1000)*2)}); j=extractJSON(a.text); if(j){ j.__stop=a.stop; return j; } }
   const p2={...payload, messages:[...payload.messages,{role:"user",content:"Your reply was:\n"+a.text.slice(0,1500)+"\n\nThat was not valid JSON. Reply again with ONLY the JSON object, starting with { and ending with }. No words before or after it."}]};
   a=await go(p2); j=extractJSON(a.text); if(j) return j;
   const why=a.stop==="max_tokens"?"the AI reply was cut off":"the AI replied in words, not data"; const e=new Error("Could not read the AI's answer ("+why+")"); e.raw=a.text.slice(0,300); throw e;

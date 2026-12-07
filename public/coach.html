@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hisab Voice Coach</title>
+<style>
+:root{--bg:#0E0A0F;--sf:#1B0F16;--ln:#3A2430;--fg:#F3ECE6;--m:#AC9CA3;--gold:#C9A961;--gold2:#E8CF8E;--rose:#8E1F47;--ok:#2FB47C;--warn:#D9534F;--amber:#E0A648}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,Manrope,Segoe UI,sans-serif;padding:16px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto}h1{font-family:Georgia,serif;font-weight:500;font-size:2rem;margin:0}h1 em{color:var(--gold2)}.sub{color:var(--m);font-size:.9rem;margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px 18px;margin-bottom:12px}.eb{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;justify-content:space-between;margin-bottom:8px}
+.btn{font:600 .95rem inherit;border:1px solid var(--ln);background:var(--bg);color:var(--fg);border-radius:999px;padding:10px 18px;cursor:pointer}.btn.p{background:var(--rose);border-color:var(--rose);color:#fff}.btn.g{background:var(--gold);border-color:var(--gold);color:#1D1216}.btn.rec{background:var(--warn);border-color:var(--warn);color:#fff;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meter{height:14px;border-radius:7px;background:var(--ln);overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--gold2),var(--warn));transition:width .08s}
+canvas{width:100%;height:120px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;display:block}
+.v{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.v div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.v b{display:block;font-family:Georgia,serif;font-size:1.25rem}.v b.ok{color:var(--ok)}.v b.warn{color:var(--warn)}.v b.amber{color:var(--amber)}.v span{color:var(--m);font-size:.9rem}
+select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:999px;padding:9px 12px}
+.big{font-family:Georgia,serif;font-size:1.3rem;line-height:1.4}
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.pos{grid-template-columns:1fr}}
+.pos div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px}.pos b{color:var(--gold2);display:block;margin-bottom:4px}
+svg{max-width:100%;display:block;margin:0 auto}
+.err{color:#FFB4BD;font-size:.9rem}
+</style></head><body><div class="wrap">
+<h1>Hisab <em>Voice Coach</em></h1><div class="sub">Measures your real voice: loud or quiet, flat or alive, fast or slow, pauses or none. Open this in Chrome or Safari and allow the microphone.</div>
+
+<div class="card"><div class="eb"><span>Step 1 · Calibrate</span><span id="calS">not yet</span></div>
+<p style="margin:0 0 8px">Press and say, at your <b>normal talking voice</b> for five seconds: “My name is Khadeejah and I built Hisab.” This is your baseline. On stage you must be clearly above it.</p>
+<div class="row"><button class="btn" id="calBtn">Record baseline (5s)</button><span id="calOut" style="color:var(--m)"></span></div><div class="meter"><i id="calM"></i></div></div>
+
+<div class="card"><div class="eb"><span>Step 2 · Say a slide</span><span id="micS">mic: not started</span></div>
+<div class="row"><select id="slide"></select><button class="btn p" id="rec">● Record</button></div>
+<p class="big" id="firstLine" style="margin:10px 0 4px"></p><p style="color:var(--m);font-size:.9rem;margin:0 0 8px" id="target"></p>
+<div class="meter"><i id="liveM"></i></div><canvas id="cv" width="700" height="120"></canvas>
+<p id="live" style="color:var(--m);font-style:italic;min-height:1.4em;margin:8px 0 0"></p><p class="err" id="err"></p></div>
+
+<div class="card" id="out" hidden><div class="eb"><span>Verdict</span><span id="when"></span></div><div class="v" id="verd"></div><p id="said" style="color:var(--m);font-size:.95rem;margin-top:10px"></p></div>
+
+<div class="card"><div class="eb"><span>Where your hands go</span><span>and your eyes</span></div>
+<svg viewBox="0 0 520 300" width="520"><rect width="520" height="300" fill="#120910" rx="14"/>
+<g transform="translate(140,40)"><circle cx="0" cy="22" r="20" fill="#E8CF8E"/><rect x="-30" y="46" width="60" height="110" rx="20" fill="#8E1F47"/><rect x="-30" y="156" width="60" height="90" rx="12" fill="#2b1620"/>
+<rect x="-52" y="60" width="18" height="90" rx="9" fill="#8E1F47"/><rect x="34" y="60" width="18" height="90" rx="9" fill="#8E1F47"/>
+<rect x="30" y="140" width="30" height="18" rx="6" fill="#1c1c22"/><circle cx="45" cy="149" r="4" fill="#2FB67C"/>
+<text x="0" y="275" text-anchor="middle" fill="#C9A961" font-size="12" letter-spacing="2">RESTING</text></g>
+<text x="250" y="70" fill="#F3ECE6" font-size="13">Right hand: clicker at the waist, elbow soft.</text>
+<text x="250" y="92" fill="#F3ECE6" font-size="13">Left hand: hangs, or rests on the jar on the lectern.</text>
+<text x="250" y="114" fill="#AC9CA3" font-size="12">Never clasped in front. Never in pockets. Never on hips.</text>
+<text x="250" y="150" fill="#E8CF8E" font-size="13" font-weight="700">Only four gestures, each with a job:</text>
+<text x="250" y="172" fill="#F3ECE6" font-size="12">Slide 2 · point at Omar once</text>
+<text x="250" y="190" fill="#F3ECE6" font-size="12">Slide 3 · hold the earbuds up at chest height</text>
+<text x="250" y="208" fill="#F3ECE6" font-size="12">Slide 4 · count three on your left fingers</text>
+<text x="250" y="226" fill="#F3ECE6" font-size="12">Slide 9 · lift the jar, hold it still, three seconds</text>
+<text x="250" y="262" fill="#AC9CA3" font-size="12">Between gestures: back to resting. Still is strong.</text></svg>
+<div class="pos" style="margin-top:12px">
+<div><b>Eyes</b>Three faces: one on the left, one centre, one right, second or third row. One full sentence to each, then move. Never the ceiling, never the floor, never the big screen behind you. During a clip, look at the room, not the screen.</div>
+<div><b>Glancing down</b>The floor screen is for the title of the next slide and the clock. Glance, don't read. One second, then back up to a face.</div>
+<div><b>Feet</b>Flat, shoulder-width, weight even. Hook: still. "Meet Omar": two steps forward. Proof: still. Close: one step forward. That is all the walking.</div>
+<div><b>Face</b>Smile before the first word, not during it. Eyebrows up on the question. Serious on the proof. Smile at the end and wait.</div>
+</div></div>
+
+<div class="card"><div class="eb"><span>What the numbers mean</span><span>honest ranges</span></div>
+<p style="margin:0;color:var(--m);font-size:.92rem"><b style="color:var(--fg)">Loudness:</b> on stage you want 4–10 dB above your normal talking baseline. Under 2 dB above = the back row loses you. More than 12 = shouting. <b style="color:var(--fg)">Tone:</b> pitch variety under 8% sounds flat; 10–20% sounds alive; above 25% sounds sing-song. <b style="color:var(--fg)">Pace:</b> 120–150 words a minute is stage pace. <b style="color:var(--fg)">Pauses:</b> at least one real pause (0.8s+) per slide; after a number or a question, 2–3 seconds. The mic measures relative level only, so always calibrate first in the same room.</p></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const SLIDES=[['Hook','Hands up if you have ever bought something… and a week later, completely forgotten you had it.',30],['The problem · Omar','This is Omar. He is eleven.',45],['The idea · shout it','Six hundred and ninety-nine dirhams. Shout it: how many weeks of pocket money is that?',20],['Step 1 · Set up','Step one: sixty seconds to set up.',20],['Step 2 · Point it','Step two: point it at anything. A real shop, nothing edited.',25],['Step 3 · Need or want','Step three. Every time Hisab asks, you answer. Ready? Need… or want?',35],['For adults','And it is not just for kids.',25],['Proof','Did it change anything?',45],['Close','Could another school run this tomorrow, without me? Yes.',45],['Whole talk','Start from the hook and go to “Thank you”. 4:50 target.',290]];
+$('#slide').innerHTML=SLIDES.map((s,i)=>`<option value="${i}">${i<9?'Slide '+(i+1)+' · ':''}${s[0]}</option>`).join('');
+const paint=()=>{const s=SLIDES[+$('#slide').value];$('#firstLine').textContent=s[1];$('#target').textContent=`Target ${s[2]} seconds. Say the whole slide from memory.`};$('#slide').onchange=paint;paint();
+let ctx,an,src,stream,buf,raf,base=parseFloat(localStorage.getItem('hisab-base')||'')||null;if(base){$('#calS').textContent='baseline '+base.toFixed(1)+' dB';$('#calOut').textContent='Saved. Re-do it if you change rooms.'}
+async function mic(){if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ctx=new (window.AudioContext||window.webkitAudioContext)();src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);$('#micS').textContent='mic: on'}
+function rms(){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
+const db=r=>20*Math.log10(Math.max(r,1e-7));
+function pitch(){const sr=ctx.sampleRate;const b=buf;let best=-1,bestC=0;const minL=Math.floor(sr/400),maxL=Math.floor(sr/70);let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];if(e/b.length<1e-5)return 0;for(let L=minL;L<=maxL;L++){let c=0,n1=0,n2=0;for(let i=0;i<b.length-L;i++){c+=b[i]*b[i+L];n1+=b[i]*b[i];n2+=b[i+L]*b[i+L]}const r=c/Math.sqrt(n1*n2||1);if(r>bestC){bestC=r;best=L}}return bestC>0.85?sr/best:0}
+// calibrate
+$('#calBtn').onclick=async()=>{try{await mic()}catch(e){$('#err').textContent='Microphone blocked. Allow it in the address bar and try again.';return}const vals=[];const t0=Date.now();$('#calBtn').disabled=true;$('#calOut').textContent='Speak normally…';const tick=()=>{const d=db(rms());if(d>-55)vals.push(d);$('#calM').style.width=Math.max(0,Math.min(100,(d+60)*1.7))+'%';if(Date.now()-t0<5000)requestAnimationFrame(tick);else{vals.sort((a,b)=>a-b);base=vals[Math.floor(vals.length*0.7)]||-30;localStorage.setItem('hisab-base',base);$('#calS').textContent='baseline '+base.toFixed(1)+' dB';$('#calOut').textContent='Baseline saved. Now say a slide, louder than this.';$('#calBtn').disabled=false}};tick()};
+// record a slide
+let on=false,t0,levels,pitches,sil,lastVoice,pauses,maxPause,sr=null,final='',interim='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#rec').onclick=async()=>{if(on){stop();return}try{await mic()}catch(e){$('#err').textContent='Microphone blocked. Allow it in the address bar and try again.';return}
+  $('#err').textContent='';on=true;t0=Date.now();levels=[];pitches=[];pauses=0;maxPause=0;sil=0;lastVoice=t0;final='';interim='';$('#rec').textContent='■ Stop';$('#rec').classList.add('rec');$('#out').hidden=true;$('#live').textContent='Listening…';
+  if(SR){sr=new SR();sr.lang='en-AE';sr.continuous=true;sr.interimResults=true;sr.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript+' ';else p+=e.results[i][0].transcript+' '}final=f;interim=p;$('#live').textContent=(f+p).trim()};sr.onend=()=>{if(on){try{sr.start()}catch{}}};try{sr.start()}catch{}}
+  const cv=$('#cv'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+  const loop=()=>{if(!on)return;const now=Date.now();const r=rms(),d=db(r);const t=(now-t0)/1000;levels.push({t,d});$('#liveM').style.width=Math.max(0,Math.min(100,(d+60)*1.7))+'%';
+    if(d>-45){const gap=(now-lastVoice)/1000;if(gap>=0.8){pauses++;maxPause=Math.max(maxPause,gap)}lastVoice=now;const p=pitch();if(p)pitches.push(p)}
+    // draw
+    const x=Math.min(cv.width-1,t/ (SLIDES[+$('#slide').value][2]*1.3) *cv.width);const h=Math.max(0,Math.min(1,(d+60)/50))*cv.height;g.fillStyle=d>-45?'#C9A961':'#3A2430';g.fillRect(x,cv.height-h,2,h);
+    raf=requestAnimationFrame(loop)};loop()};
+function stop(){on=false;cancelAnimationFrame(raf);if(sr){try{sr.onend=null;sr.stop()}catch{}}$('#rec').textContent='● Record';$('#rec').classList.remove('rec');setTimeout(verdict,400)}
+function verdict(){const secs=(Date.now()-t0)/1000;const s=SLIDES[+$('#slide').value];const voiced=levels.filter(l=>l.d>-45).map(l=>l.d).sort((a,b)=>a-b);if(voiced.length<10){$('#err').textContent='I did not hear enough voice. Closer to the mic, and speak up.';return}
+  const lvl=voiced[Math.floor(voiced.length*0.7)];const above=base!=null?lvl-base:null;const quiet=voiced[Math.floor(voiced.length*0.2)];const range=lvl-quiet;
+  const ps=pitches.filter(p=>p>70&&p<400).sort((a,b)=>a-b);const med=ps[Math.floor(ps.length/2)]||0;const sd=ps.length?Math.sqrt(ps.reduce((a,p)=>a+(p-med)*(p-med),0)/ps.length):0;const vary=med?sd/med*100:0;
+  const text=(final+' '+interim).trim();const words=text?text.split(/\s+/).length:0;const wpm=words?Math.round(words/secs*60):0;const fill=(text.match(/\b(um+|uh+|erm|like|basically|you know|so yeah)\b/gi)||[]).length;
+  const V=[];
+  if(above==null)V.push(['amber','Loudness: no baseline yet','Do Step 1 first, then I can tell you if you were loud enough.']);
+  else if(above<2)V.push(['warn',`Too quiet · ${above.toFixed(1)} dB above normal`,'That is your talking voice. The back row will not hear it. Breathe from your stomach and aim at the far wall; you want 4–10 dB above.']);
+  else if(above<4)V.push(['amber',`A bit quiet · ${above.toFixed(1)} dB above normal`,'Nearly. One more notch. Imagine the person you are talking to is at the back door.']);
+  else if(above<=11)V.push(['ok',`Loud enough · ${above.toFixed(1)} dB above normal`,'This carries. Keep this level.']);
+  else V.push(['warn',`Too loud · ${above.toFixed(1)} dB above normal`,'This is shouting. Bring it down two notches; the mic will do the rest.']);
+  if(med){if(vary<8)V.push(['warn',`Flat tone · ${vary.toFixed(0)}% pitch variety`,'Monotone. Go up on the questions (“need… or want?”) and down on the full stops. Say the numbers slower and lower.']);else if(vary<=22)V.push(['ok',`Alive · ${vary.toFixed(0)}% pitch variety`,'Your voice moves. That is what keeps people listening.']);else V.push(['amber',`Sing-song · ${vary.toFixed(0)}% pitch variety`,'A bit much. Keep the rises for the questions only.'])}
+  if(wpm){if(wpm>175)V.push(['warn',`Too fast · ${wpm} words/min`,'Stage pace is 120–150. A full stop at the end of every sentence, and breathe in it.']);else if(wpm>150)V.push(['amber',`A bit fast · ${wpm} words/min`,'One beat longer on each full stop and you are there.']);else if(wpm>=110)V.push(['ok',`Just right · ${wpm} words/min`,'This is stage pace.']);else V.push(['amber',`Slow · ${wpm} words/min`,'Slow reads as calm. Only speed up if you ran over.'])}else V.push(['amber','Pace: no words recognised','Speech-to-text did not catch words (Safari sometimes). Use Chrome for pace, or time yourself against the target.']);
+  if(pauses===0)V.push(['warn','No pauses','Not one gap of 0.8s. After a number or a question, stop for two seconds. The pause is where they lean in.']);else V.push([maxPause>=1.5?'ok':'amber',`${pauses} pause${pauses===1?'':'s'} · longest ${maxPause.toFixed(1)}s`,maxPause>=1.5?'Good. That is a real pause.':'Make the biggest one longer: after “to four” and after “want?”, hold three seconds.']);
+  V.push([secs<s[2]*0.6?'warn':secs>s[2]*1.3?'warn':'ok',`Time · ${Math.round(secs)}s of ${s[2]}s`,secs<s[2]*0.6?'Ran short: you skipped beats.':secs>s[2]*1.3?'Ran long: cut a sentence, keep the pauses.':'On time.']);
+  if(fill)V.push([fill>2?'warn':'amber',`${fill} filler${fill===1?'':'s'}`,'Each “um” or “like” is a breath you did not take. Pause instead.']);
+  $('#verd').innerHTML=V.map(v=>`<div><b class="${v[0]}">${v[1]}</b><span>${v[2]}</span></div>`).join('');$('#said').textContent=text?'You said: “'+text+'”':'';$('#when').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('#out').hidden=false;$('#out').scrollIntoView({behavior:'smooth'})}
+</script></body></html>
